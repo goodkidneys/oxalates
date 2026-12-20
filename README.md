@@ -7,8 +7,9 @@ and JavaScript served by GitHub Pages.
 
 ## Daily intake tracker
 
-The *Intake* tab logs calcium, fluids, sodium and optionally oxalate per day on a calendar, with
-targets, averages and a 30-day trend. Entries are stored in the browser (localStorage). To keep them
+The *Intake* tab logs calcium, fluids, sodium and optionally oxalate per day, with targets, averages and a
+30-day trend. *Add to today* on a food page and *Log a serving* on a recipe page add that item's oxalate
+and calcium to the day. Entries are stored in the browser (localStorage). To keep them
 across devices, create a **private** GitHub repository and a fine-grained token limited to it with
 *Contents: read and write*; enter both under *Sync, backup and restore* on the Intake page. Sync
 merges both sides day by day (newest edit wins) into `intake.json` in that private repo. JSON and

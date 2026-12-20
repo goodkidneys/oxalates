@@ -8,6 +8,7 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n, d) => { if (n == null || isNaN(n)) return '–'; const p = Math.pow(10, d == null ? 1 : d); return String(Math.round(n * p) / p); };
+  const fmtN = (n, d) => { if (n == null || isNaN(n)) return '–'; return Number(n).toLocaleString(undefined, { maximumFractionDigits: d == null ? 1 : d }); };
   const fmtQty = (n) => { if (n == null || isNaN(n)) return ''; const r = Math.round(n * 100) / 100; return String(r); };
   const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const today = () => new Date().toISOString().slice(0, 10);
@@ -52,7 +53,12 @@
   const foodRisk = (mg) => (mg <= 10 ? 'LOW' : mg <= 25 ? 'MODERATE' : mg < 100 ? 'HIGH' : 'VERY HIGH');
   const recipeRisk = (per) => (per <= 10 ? 'LOW' : per <= 25 ? 'MODERATE' : per <= 50 ? 'HIGH' : 'VERY HIGH');
   const badge = (risk, label) => `<span class="badge badge-${riskClass(risk)}">${esc(label || riskLabel(risk))}</span>`;
-  const mgSpan = (mg, risk) => `<span class="mg ${riskClass(risk || foodRisk(+mg))}">${esc(typeof mg === 'number' ? fmt(mg) : mg)} mg</span>`;
+  // "12.5" -> "12.5 mg"; a value with no number in it ("not measured") is shown as words, without a unit.
+  const mgText = (mg) => { const t = typeof mg === 'number' ? fmt(mg) : String(mg == null ? '' : mg); return /\d/.test(t) ? t + ' mg' : t.charAt(0).toUpperCase() + t.slice(1); };
+  const mgSpan = (mg, risk) => `<span class="mg ${riskClass(risk || foodRisk(+mg))}">${esc(mgText(mg))}</span>`;
+  const riskWord = (risk) => ({ LOW: 'Low', MODERATE: 'Moderate', HIGH: 'High', 'VERY HIGH': 'Very high' }[riskLabel(risk)]);
+  const icon = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+  const ICON = { plus: icon('M12 5v14M5 12h14'), x: icon('M6 6l12 12M18 6L6 18') };
   function flags(f) {
     let s = '';
     if (f.starred) s += ' <span title="Classification changed with newer data" style="color:var(--mod-fg)">★</span>';
@@ -206,13 +212,13 @@
   const link = (hash, cls, inner, attrs) => `<a href="${hash}" class="${cls}"${attrs || ''}>${inner}</a>`;
   function foodRow(f, q) {
     return link(`#/food/${f.id}`, 'food-row result-row', `
-      <div><div class="name">${q ? highlight(f.name, q) : esc(f.name)}${flags(f)}</div><div class="sub">${esc(f.serving)} · ${esc(f.category)}</div></div>
-      ${mgSpan(f.oxalateMg, f.riskLevel)}${badge(f.riskLevel)}`);
+      <div class="grow"><div class="name">${q ? highlight(f.name, q) : esc(f.name)}${flags(f)}</div><div class="sub">${esc(f.serving)} · ${esc(f.category)}</div></div>
+      <div class="val">${mgSpan(f.oxalateMg, f.riskLevel)}${badge(f.riskLevel)}</div>`);
   }
   function harvardRow(h, q) {
     return link(`#/harvard/${h.id}`, 'food-row harvard result-row', `
-      <div><div class="name">${q ? highlight(h.item, q) : esc(h.item)}</div><div class="sub">${esc(h.serving)} · ${esc(h.group)}${h.measured ? ' · measured' : ''}</div></div>
-      ${mgSpan(h.mg, foodRisk(h.mg))}<span class="badge badge-harvard">Harvard</span>`);
+      <div class="grow"><div class="name">${q ? highlight(h.item, q) : esc(h.item)}</div><div class="sub">${esc(h.serving)} · ${esc(h.group)}${h.measured ? ' · measured' : ''}</div></div>
+      <div class="val">${mgSpan(h.mg, foodRisk(h.mg))}<span class="badge badge-harvard">Harvard</span></div>`);
   }
   function recipeOx(r) {
     let total = 0; for (const i of r.ingredients || []) total += Number(i.oxalateMg) || 0;
@@ -223,11 +229,17 @@
     return link(`#/recipe/${r.id}`, 'recipe-card result-row', `
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div class="grow"><div class="name">${q ? highlight(r.name, q) : esc(r.name)}</div>
-          <div class="meta"><span>${esc(r.servings)} servings</span>${r.prepTime ? `<span>${esc(r.prepTime)} prep</span>` : ''}${r.cookTime ? `<span>${esc(r.cookTime)} cook</span>` : ''}<span class="mg ${riskClass(risk)}">${fmt(ox.per)} mg/serving</span></div>
+          <div class="meta"><span>${esc(r.servings)} servings</span>${r.prepTime ? `<span>Prep ${esc(r.prepTime)}</span>` : ''}${r.cookTime ? `<span>Cook ${esc(r.cookTime)}</span>` : ''}<span class="mg ${riskClass(risk)}">${fmt(ox.per)} mg per serving</span></div>
           ${(r.tags || []).length ? `<div>${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         </div>${badge(risk)}
       </div>
       ${r.nutrition ? `<div class="meta" style="margin-top:0.4rem;font-size:0.8rem;color:var(--muted)">${esc(r.nutrition.calories)} kcal · ${esc(r.nutrition.protein)} g protein · ${esc(r.nutrition.calcium)} mg calcium</div>` : ''}`);
+  }
+  function recipeRow(r) {
+    const ox = recipeOx(r); const risk = r.riskLevel || recipeRisk(ox.per);
+    return link(`#/recipe/${r.id}`, 'food-row', `
+      <div class="grow"><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.servings)} servings${r.nutrition && r.nutrition.calcium != null ? ` · ${esc(r.nutrition.calcium)} mg calcium` : ''}</div></div>
+      <div class="val"><span class="mg ${riskClass(risk)}">${fmt(ox.per)} mg</span>${badge(risk)}</div>`);
   }
   function nutriGrid(n, extra) {
     if (!n) return '';
@@ -236,11 +248,13 @@
   }
 
   // ------------------------------------------------------------------ views & routing
-  const VIEWS = ['home', 'foods', 'search', 'detail', 'recipes', 'builder', 'intake', 'guide', 'sources'];
+  const VIEWS = ['home', 'foods', 'search', 'detail', 'recipes', 'builder', 'intake', 'guide', 'sources', 'more'];
+  const TAB_FOR = { home: 'home', foods: 'foods', recipes: 'recipes', builder: 'recipes', intake: 'intake', guide: 'more', sources: 'more', more: 'more' };
   let current = { name: null, path: '' };
   function show(name, navKey) {
     for (const v of VIEWS) $('#view-' + v).classList.toggle('active', v === name);
     $$('.main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
+    $$('.tabbar a').forEach((a) => { const on = a.dataset.tab === TAB_FOR[navKey]; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.title = 'Oxalate Guide';
   }
   function parseHash() {
@@ -262,7 +276,9 @@
     if (head !== 'search') { input.value = ''; $('#searchWrap').classList.remove('has-value'); }
     current = { name: head, path };
     try {
-      if (head === '') renderHome(), show('home', 'home');
+      if (head === '') renderHome(null), show('home', 'home');
+      else if (head === 'list') renderHome(arg), show('home', 'home');
+      else if (head === 'more') show('more', 'more');
       else if (head === 'foods') renderFoods(params), show('foods', 'foods');
       else if (head === 'search') { input.value = arg; $('#searchWrap').classList.toggle('has-value', !!arg); renderSearch(arg); show('search', null); }
       else if (head === 'food') renderFood(arg), show('detail', 'foods');
@@ -282,7 +298,15 @@
 
   // ------------------------------------------------------------------ home
   const QUICK = ['arugula', 'kale', 'bok-choy', 'broccoli', 'romaine-lettuce', 'cabbage', 'lentils-boiled', 'black-beans-boiled', 'chickpeas', 'black-eyed-peas', 'soft-tofu-calcium-set', 'green-peas-frozen-cooked', 'pistachios', 'walnuts', 'pumpkin-seeds', 'flaxseeds', 'sunflower-seeds-dried', 'white-rice-long-grain', 'oats-oatmeal', 'barley-cooked-pearled', 'raspberries', 'strawberries', 'pomegranate', 'apples', 'coffee-brewed', 'fortified-oat-milk', 'fortified-oj', 'mushrooms-any-variety', 'cauliflower', 'winter-squash', 'rice-noodles', 'coconut-dried', 'lemon-water'];
-  function renderHome() {
+  const HOME_TILES = [
+    ['safest', 'Safest everyday foods', 'Low-oxalate staples'],
+    ['calcium', 'Top calcium sources', 'Sorted by absorbable calcium'],
+    ['limit', 'Foods to limit', 'The highest-oxalate foods'],
+    ['pillars', 'The five pillars', 'Guide to stone prevention'],
+    ['changed', 'Changed with new data', 'Values that moved'],
+    ['cats', 'Browse by category', 'All food categories'],
+  ];
+  function fillHomeLists() {
     const qs = $('#quickStart'); if (qs.dataset.done) return;
     qs.innerHTML = QUICK.map((id) => foodById.get(id)).filter(Boolean).map((f) => link(`#/food/${f.id}`, 'quick-card', `<div><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.serving)}</div></div>${mgSpan(f.oxalateMg, f.riskLevel)}`)).join('');
     const ca = FOODS.filter((f) => f.calciumInfo && f.calciumInfo.absorbableCa).map((f) => ({ f, abs: parseFloat(String(f.calciumInfo.absorbableCa).replace(/[^0-9.]/g, '')) || 0 })).filter((x) => x.abs > 0 && riskLabel(x.f.riskLevel) === 'LOW').sort((a, b) => b.abs - a.abs);
@@ -293,6 +317,32 @@
     $('#homeCats').innerHTML = CATEGORIES.map((c) => `<a class="chip" href="#/foods?cat=${encodeURIComponent(c)}">${esc(c)} <span class="muted">${FOODS.filter((f) => f.category === c).length}</span></a>`).join('');
     $('#changedList').innerHTML = FOODS.filter((f) => f.starred).sort((a, b) => a.name.localeCompare(b.name)).map((f) => foodRow(f)).join('');
     qs.dataset.done = '1';
+  }
+  function paintHomeDash() {
+    ensureIntake(); const day = I.days[todayIso()] || {};
+    const nice = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const latest = RECIPES.slice().sort((a, b) => (b.dateAdded || '').localeCompare(a.dateAdded || '') || a.name.localeCompare(b.name)).slice(0, 3);
+    $('#homeDash').innerHTML = `
+      <div class="dash">
+        <div class="card today-card">
+          <div class="row"><h2 class="grow">Today</h2><span class="small muted">${esc(nice)}</span></div>
+          <div class="meters">${METRICS.map((m) => meterTile(m, day[m.k])).join('')}</div>
+          <a class="btn primary block" href="#/intake">${ICON.plus}Log food or drink</a>
+        </div>
+        <div class="dash-side">
+          <h2>Browse</h2>
+          <div class="tiles">${HOME_TILES.map(([id, t, sub]) => `<a class="tile" href="#/list/${id}"><span class="name">${esc(t)}</span><span class="sub">${esc(sub)}</span></a>`).join('')}</div>
+          <div class="row dash-h"><h2 class="grow">New recipes</h2><a class="small" href="#/recipes">All recipes</a></div>
+          <div class="food-list">${latest.map(recipeRow).join('')}</div>
+        </div>
+      </div>`;
+  }
+  function renderHome(sec) {
+    fillHomeLists();
+    const secs = $$('.home-sec', $('#view-home')); const known = sec && secs.some((el) => el.dataset.sec === sec);
+    secs.forEach((el) => el.classList.toggle('active', known && el.dataset.sec === sec));
+    $('#homeDash').hidden = !!known;
+    if (!known) paintHomeDash();
   }
 
   // ------------------------------------------------------------------ foods list
@@ -307,17 +357,18 @@
     else if (sort === 'calcium') list.sort((a, b) => ((b.nutrition && b.servingGrams ? (b.nutrition.calcium * b.servingGrams) / 100 : 0) - (a.nutrition && a.servingGrams ? (a.nutrition.calcium * a.servingGrams) / 100 : 0)));
     const mk = (k, v) => { const p = Object.assign({}, params); if (v) p[k] = v; else delete p[k]; const qs = Object.entries(p).map(([a, b]) => `${encodeURIComponent(a)}=${encodeURIComponent(b)}`).join('&'); return '#/foods' + (qs ? '?' + qs : ''); };
     $('#view-foods').innerHTML = `
-      <h1>Foods</h1>
-      <p class="subtitle">${FOODS.length} curated vegan foods with notes, swaps and nutrition. The full ${HARV.length}-row Harvard table is included in search.</p>
-      <div class="filter-group"><div class="filter-title">Category</div>
-        <div class="chips">${link(mk('cat', ''), 'chip' + (!cat ? ' active' : ''), 'All')}${CATEGORIES.map((c) => link(mk('cat', c), 'chip' + (cat === c ? ' active' : ''), esc(c))).join('')}</div></div>
-      <div class="filter-group"><div class="filter-title">Risk level</div>
-        <div class="chips">${['all', 'LOW', 'MODERATE', 'HIGH', 'VERY HIGH'].map((r) => link(mk('risk', r === 'all' ? '' : r), 'chip' + (risk === r ? ' active' : ''), r === 'all' ? 'All' : riskLabel(r))).join('')}</div></div>
-      <div class="list-bar"><span class="count">${list.length} foods</span>
-        <span class="sort"><label for="sortSel">Sort</label> <select id="sortSel" class="sort-select"><option value="oxalate"${sort === 'oxalate' ? ' selected' : ''}>Oxalate, low to high</option><option value="oxalate-desc"${sort === 'oxalate-desc' ? ' selected' : ''}>Oxalate, high to low</option><option value="name"${sort === 'name' ? ' selected' : ''}>Name</option><option value="calcium"${sort === 'calcium' ? ' selected' : ''}>Calcium per serving</option></select></span></div>
-      <div class="food-list">${list.map((f) => foodRow(f)).join('') || '<div class="empty">No foods match these filters.</div>'}</div>
-      ${list.some((f) => f.starred) ? '<p class="note mt">★ Classification changed with the Harvard 2023 measurements or the Sept 2026 research check.</p>' : ''}`;
-    $('#sortSel').addEventListener('change', (e) => { location.hash = mk('sort', e.target.value); });
+      <div class="list-head"><h1>Foods</h1><span class="count">${list.length === FOODS.length ? `${FOODS.length} foods` : `${list.length} of ${FOODS.length} foods`}</span></div>
+      <div class="filter-bar">
+        <label class="sr-only" for="catSel">Category</label>
+        <select id="catSel" class="sel"><option value="">All categories</option>${CATEGORIES.map((c) => `<option value="${esc(c)}"${cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <label class="sr-only" for="sortSel">Sort</label>
+        <select id="sortSel" class="sel"><option value="oxalate"${sort === 'oxalate' ? ' selected' : ''}>Lowest oxalate</option><option value="oxalate-desc"${sort === 'oxalate-desc' ? ' selected' : ''}>Highest oxalate</option><option value="name"${sort === 'name' ? ' selected' : ''}>Name, A to Z</option><option value="calcium"${sort === 'calcium' ? ' selected' : ''}>Most calcium</option></select>
+      </div>
+      <div class="chips scroll" role="group" aria-label="Risk level">${['all', 'LOW', 'MODERATE', 'HIGH', 'VERY HIGH'].map((r) => link(mk('risk', r === 'all' ? '' : r), 'chip' + (risk === r ? ' active' : ''), r === 'all' ? 'All' : riskWord(r))).join('')}</div>
+      <div class="food-list mt-s">${list.map((f) => foodRow(f)).join('') || '<div class="empty">No foods match these filters.</div>'}</div>
+      <p class="note mt">Search also covers the full ${HARV.length}-row Harvard table.${list.some((f) => f.starred) ? ' ★ Classification changed with the Harvard 2023 measurements or the Sept 2026 research check.' : ''}</p>`;
+    $('#sortSel').addEventListener('change', (e) => { location.hash = mk('sort', e.target.value === 'oxalate' ? '' : e.target.value); });
+    $('#catSel').addEventListener('change', (e) => { location.hash = mk('cat', e.target.value); });
   }
 
   // ------------------------------------------------------------------ search
@@ -382,20 +433,21 @@
     const used = RECIPES.filter((r) => (r.ingredients || []).some((i) => i.foodId === f.id));
     const related = FOODS.filter((x) => x.category === f.category && x.id !== f.id).sort((a, b) => a.oxalateNum - b.oxalateNum).slice(0, 8);
     const hrows = relatedHarvard(f);
+    const srcLine = `<p class="note src-line">Source: ${esc(f.source)}${f.measured ? ' · directly measured by Harvard' : ''}${(f.aliases || []).length ? ' · also called ' + esc(f.aliases.join(', ')) : ''}</p>`;
     let html = `${backBtn()}
       <div class="detail-head">
         <h1>${esc(f.name)}${flags(f)}</h1>
-        <div class="meta">${esc(f.category)} · Source: ${esc(f.source)}${f.measured ? ' · directly measured' : ''}${(f.aliases || []).length ? ' · also: ' + esc(f.aliases.join(', ')) : ''}</div>
-        <div class="stats">
-          <div class="stat"><div class="v mg ${riskClass(risk)}">${esc(f.oxalateMg)} mg</div><div class="l">oxalate</div></div>
-          <div class="stat"><div class="v" style="font-size:1.05rem;padding-top:0.2rem">${esc(f.serving)}</div><div class="l">per serving${f.servingGrams ? ' · ' + f.servingGrams + ' g' : ''}</div></div>
-          <div class="stat"><div class="v">${badge(risk)}</div><div class="l">risk</div></div>
-          ${sn ? `<div class="stat"><div class="v">${fmt(sn.calcium, 0)} mg</div><div class="l">calcium / serving</div></div>` : ''}
+        <div class="meta">${esc(f.category)} · ${esc(f.serving)}${f.servingGrams ? ` (${f.servingGrams} g)` : ''}</div>
+        <div class="stats three">
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${esc(mgText(f.oxalateMg))}</div><div class="l">Oxalate</div></div>
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${riskWord(risk)}</div><div class="l">Risk level</div></div>
+          <div class="stat"><div class="v">${sn ? fmtN(sn.calcium, 0) + ' mg' : '–'}</div><div class="l">Calcium</div></div>
         </div>
-        <div class="row mt"><a class="btn sm" href="#/builder?add=${f.id}">+ Add to Recipe Builder</a></div>
+        <div class="actions"><button class="btn primary" type="button" data-log="food:${f.id}">${ICON.plus}Add to today</button><a class="btn" href="#/builder?add=${f.id}">Add to recipe</a></div>
       </div>`;
-    if (f.disputed) html += `<div class="section callout warn"><h3>Sources disagree on this food</h3><p>${esc(f.notes)}</p></div>`;
-    else if (f.notes) html += `<div class="section ${riskLabel(risk) === 'VERY HIGH' ? 'callout danger' : ''}"><h3>Notes for stone formers</h3><p>${esc(f.notes)}</p></div>`;
+    if (f.disputed) html += `<div class="section callout warn"><h3>Sources disagree on this food</h3><p>${esc(f.notes)}</p>${srcLine}</div>`;
+    else if (f.notes) html += `<div class="section ${riskLabel(risk) === 'VERY HIGH' ? 'callout danger' : ''}"><h3>Notes for stone formers</h3><p>${esc(f.notes)}</p>${srcLine}</div>`;
+    else html += `<div class="section">${srcLine}</div>`;
     if (f.starred) html += `<div class="section callout"><p class="small">★ The classification of this food changed with newer data (Harvard Nov 2023 measurements or the Sept 2026 research check). See the changelog under Sources &amp; Updates.</p></div>`;
     if (f.preparation) html += `<div class="section"><h3>Preparation tips</h3><p>${esc(f.preparation)}</p></div>`;
     if (sn) html += `<div class="section"><h3>Nutrition per serving <span class="muted small">(${esc(f.serving)}, ${f.servingGrams} g; USDA, approximate)</span></h3>${nutriGrid(sn)}</div>`;
@@ -418,12 +470,12 @@
       <div class="detail-head">
         <h1>${esc(hname(h))} <span class="badge badge-harvard">Harvard table</span></h1>
         <div class="meta">${esc(h.group)} · Harvard T.H. Chan oxalate table, posted ${esc(HMETA.posted || 'Nov 2023')} · ${h.measured ? 'directly measured' : 'calculated value (not directly measured)'}</div>
-        <div class="stats">
-          <div class="stat"><div class="v mg ${riskClass(risk)}">${fmt(h.mg)} mg</div><div class="l">oxalate</div></div>
-          <div class="stat"><div class="v" style="font-size:1.05rem;padding-top:0.2rem">${esc(h.serving)}</div><div class="l">per serving</div></div>
-          <div class="stat"><div class="v">${badge(risk)}</div><div class="l">risk</div></div>
+        <div class="stats three">
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${fmt(h.mg)} mg</div><div class="l">Oxalate</div></div>
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${riskWord(risk)}</div><div class="l">Risk level</div></div>
+          <div class="stat"><div class="v">${esc(h.serving)}</div><div class="l">Serving</div></div>
         </div>
-        <div class="row mt"><a class="btn sm" href="#/builder?addh=${h.id}">+ Add to Recipe Builder</a></div>
+        <div class="actions"><button class="btn primary" type="button" data-log="harvard:${h.id}">${ICON.plus}Add to today</button><a class="btn" href="#/builder?addh=${h.id}">Add to recipe</a></div>
       </div>
       <div class="section"><p class="note">Harvard rows carry only the oxalate value and serving. No nutrition or preparation notes are attached; the recipe builder can scale them by number of servings only. Brand-name and animal foods appear here for completeness.</p></div>
       ${curated.length ? `<div class="section"><h3>Curated entries for this food</h3><div class="food-list">${curated.map((f) => foodRow(f)).join('')}</div></div>` : ''}
@@ -440,11 +492,15 @@
     list.sort((a, b) => (b.dateAdded || '').localeCompare(a.dateAdded || '') || a.name.localeCompare(b.name));
     const mk = (k, v) => { const p = Object.assign({}, params); if (v) p[k] = v; else delete p[k]; const qs = Object.entries(p).map(([a, b]) => `${encodeURIComponent(a)}=${encodeURIComponent(b)}`).join('&'); return '#/recipes' + (qs ? '?' + qs : ''); };
     $('#view-recipes').innerHTML = `
-      <div class="row"><h1 class="grow">Recipes</h1><a class="btn primary" href="#/builder">+ New recipe</a></div>
-      <p class="subtitle">${RECIPES.length} recipes with oxalate per serving and nutrition. Use the search bar to find recipes by ingredient.</p>
-      <div class="filter-row"><span class="label">Risk</span>${['all', 'LOW', 'MODERATE', 'HIGH'].map((r) => link(mk('risk', r === 'all' ? '' : r), 'chip' + (risk === r ? ' active' : ''), r === 'all' ? 'All' : riskLabel(r))).join('')}</div>
-      ${tags.length ? `<div class="chips">${link(mk('tag', ''), 'chip' + (!tag ? ' active' : ''), 'All tags')}${tags.map((t) => link(mk('tag', t), 'chip' + (tag === t ? ' active' : ''), esc(t))).join('')}</div>` : ''}
-      <div class="recipe-grid mt">${list.map((r) => recipeCard(r)).join('') || '<div class="empty">No recipes match. Build one in the Recipe Builder.</div>'}</div>`;
+      <div class="row"><h1 class="grow">Recipes</h1><a class="btn primary" href="#/builder">${ICON.plus}New recipe</a></div>
+      <p class="subtitle">${list.length === RECIPES.length ? `${RECIPES.length} recipes` : `${list.length} of ${RECIPES.length} recipes`}. Search finds recipes by ingredient.</p>
+      <div class="filter-bar">
+        <label class="sr-only" for="tagSel">Tag</label>
+        <select id="tagSel" class="sel"><option value="">All tags</option>${tags.map((t) => `<option value="${esc(t)}"${tag === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      </div>
+      <div class="chips scroll" role="group" aria-label="Risk level">${['all', 'LOW', 'MODERATE', 'HIGH'].map((r) => link(mk('risk', r === 'all' ? '' : r), 'chip' + (risk === r ? ' active' : ''), r === 'all' ? 'All' : riskWord(r))).join('')}</div>
+      <div class="recipe-grid mt-s">${list.map((r) => recipeCard(r)).join('') || '<div class="empty">No recipes match. Build one in the recipe builder.</div>'}</div>`;
+    $('#tagSel').addEventListener('change', (e) => { location.hash = mk('tag', e.target.value); });
   }
   function renderRecipe(id) {
     const r = recipeById.get(id); const v = $('#view-detail');
@@ -454,30 +510,33 @@
     const colors = ['#2f7d4f', '#4caf6e', '#7ccb95', '#a9dfbb', '#e0b93a', '#e0872d', '#d8552a', '#b8332a', '#8a2d2d', '#5e3d9e'];
     const sorted = (r.ingredients || []).slice().sort((a, b) => (Number(b.oxalateMg) || 0) - (Number(a.oxalateMg) || 0));
     const totalOx = ox.total || 1;
+    const steps = r.instructions || []; const fold = steps.length > 6;
+    const ca = r.nutrition && r.nutrition.calcium != null ? r.nutrition.calcium : null;
     let html = `${backBtn()}
       <div class="detail-head">
-        <h1>${esc(r.name)} <span class="badge badge-recipe">Recipe</span></h1>
-        <div class="meta">${esc(r.servings)} servings${r.prepTime ? ` · ${esc(r.prepTime)} prep` : ''}${r.cookTime ? ` · ${esc(r.cookTime)} cook` : ''}${r.source && r.source !== 'original' ? ` · ${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.source)} &#8599;</a>` : esc(r.source)}` : ''}${r.dateAdded ? ` · added ${esc(r.dateAdded)}` : ''}</div>
-        ${(r.tags || []).length ? `<div class="mt" style="margin-top:0.4rem">${r.tags.map((t) => `<a class="tag" href="#/recipes?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}</div>` : ''}
-        <div class="stats">
-          <div class="stat"><div class="v mg ${riskClass(risk)}">${fmt(ox.per)} mg</div><div class="l">oxalate / serving</div></div>
-          <div class="stat"><div class="v">${fmt(ox.total)} mg</div><div class="l">total oxalate</div></div>
-          <div class="stat"><div class="v">${badge(risk)}</div><div class="l">risk</div></div>
-          <div class="stat"><div class="v">${esc(r.servings)}</div><div class="l">servings</div></div>
+        <h1>${esc(r.name)}</h1>
+        <div class="meta">${esc(r.servings)} servings${r.prepTime ? ` · Prep ${esc(r.prepTime)}` : ''}${r.cookTime ? ` · Cook ${esc(r.cookTime)}` : ''}</div>
+        ${r.source && r.source !== 'original' ? `<div class="meta">${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.source)} &#8599;</a>` : esc(r.source)}</div>` : ''}
+        <div class="stats three">
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${fmt(ox.per)} mg</div><div class="l">Oxalate per serving</div></div>
+          <div class="stat tint-${riskClass(risk)}"><div class="v mg ${riskClass(risk)}">${riskWord(risk)}</div><div class="l">Risk level</div></div>
+          <div class="stat"><div class="v">${ca != null ? fmtN(ca, 0) + ' mg' : fmt(ox.total) + ' mg'}</div><div class="l">${ca != null ? 'Calcium per serving' : 'Total oxalate'}</div></div>
         </div>
-        <div class="row mt"><a class="btn sm" href="#/builder/${r.id}">Edit a copy in Recipe Builder</a></div>
+        <div class="actions"><button class="btn primary" type="button" data-log="recipe:${r.id}">${ICON.plus}Log a serving</button><a class="btn" href="#/builder/${r.id}">Edit a copy</a></div>
+        ${(r.tags || []).length ? `<div class="tags">${r.tags.map((t) => `<a class="tag" href="#/recipes?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}</div>` : ''}
       </div>`;
-    if (r.nutrition) html += `<div class="section"><h3>Nutrition per serving <span class="muted small">${r.nutritionSource === 'computed' ? '(computed from ingredient weights; USDA values, approximate)' : r.nutritionSource === 'manual' ? '(entered manually)' : '(estimated)'}</span></h3>${nutriGrid(r.nutrition, `<div class="n" style="background:var(--${riskClass(risk) === 'low' ? 'low' : riskClass(risk) === 'moderate' ? 'mod' : riskClass(risk) === 'high' ? 'high' : 'vhigh'}-bg)"><b class="mg ${riskClass(risk)}">${fmt(ox.per)} mg</b><span>oxalate</span></div>`)}</div>`;
-    html += `<div class="section"><h3>Ingredients</h3><ul class="ing-list">${(r.ingredients || []).map((i) => {
+    html += `<div class="section"><h3>Ingredients <span class="muted small">total ${fmt(ox.total)} mg oxalate</span></h3><ul class="ing-list">${(r.ingredients || []).map((i) => {
       const src = i.oxalateSource === 'FOODS_DB' || i.oxalateSource === 'HARVARD' ? 'db' : 'est';
       const name = i.foodId && foodById.has(i.foodId) ? `<a href="#/food/${i.foodId}">${esc(i.name)}</a>` : i.harvardId && harvById.has(i.harvardId) ? `<a href="#/harvard/${i.harvardId}">${esc(i.name)}</a>` : esc(i.name);
       return `<li><span class="amt">${esc(i.amount || '')}</span><span>${name}</span><span class="ox ${src}" title="${src === 'db' ? 'From the database' : i.oxalateSource === 'manual' ? 'Entered manually' : 'Estimated'}">${src === 'db' ? '' : '~'}${fmt(Number(i.oxalateMg) || 0)} mg</span></li>`;
     }).join('')}</ul>
       <div class="mt"><div class="tiny muted">Oxalate contribution by ingredient</div><div class="oxbar">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 0 ? `<div style="width:${pct}%;background:${colors[k % colors.length]}" title="${esc(i.name)} ${fmt(pct, 0)}%"></div>` : ''; }).join('')}</div>
       <div class="legend">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 2 ? `<span><i style="background:${colors[k % colors.length]}"></i>${esc(i.name)} (${fmt(pct, 0)}%)</span>` : ''; }).join('')}</div></div></div>`;
-    if ((r.notes || []).length) html += `<div class="section"><h3>Before you start</h3>${r.notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
-    if ((r.instructions || []).length) html += `<div class="section"><h3>Instructions</h3><ol class="steps">${r.instructions.map((s, k) => `<li><span class="num">${k + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
-    if (r.oxalateNotes) html += `<div class="section callout"><h3>Oxalate notes</h3><p>${esc(r.oxalateNotes)}</p></div>`;
+    if ((r.notes || []).length) html += `<details class="fold"><summary><span>Before you start<span class="sub">${r.notes.length} note${r.notes.length === 1 ? '' : 's'} to read first</span></span></summary><div class="body">${r.notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div></details>`;
+    if (steps.length) html += `<div class="section"><h3>Instructions <span class="muted small">${steps.length} steps</span></h3><ol class="steps${fold ? ' collapsed' : ''}">${steps.map((s, k) => `<li><span class="num">${k + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>${fold ? `<button class="btn block mt-s" type="button" data-steps-all>Show all ${steps.length} steps</button>` : ''}</div>`;
+    if (r.nutrition) html += `<div class="section"><h3>Nutrition per serving <span class="muted small">${r.nutritionSource === 'computed' ? '(computed from ingredient weights; USDA values, approximate)' : r.nutritionSource === 'manual' ? '(entered manually)' : '(estimated)'}</span></h3>${nutriGrid(r.nutrition)}</div>`;
+    if (r.oxalateNotes) html += `<details class="fold"><summary><span>Oxalate notes<span class="sub">Where the oxalate total comes from</span></span></summary><div class="body"><p>${esc(r.oxalateNotes)}</p></div></details>`;
+    if (r.dateAdded) html += `<p class="note mt-s">Added ${esc(r.dateAdded)}</p>`;
     v.innerHTML = html;
   }
 
@@ -485,7 +544,8 @@
   const DRAFT_KEY = 'oxg.builder.draft';
   const blankIngredient = () => ({ text: '', qty: 1, unit: 'serving', foodId: null, harvardId: null, manualMg: null });
   const blankRecipe = () => ({ name: '', servings: 4, prepTime: '', cookTime: '', tags: '', source: 'original', sourceUrl: '', ingredients: [blankIngredient()], instructions: '', oxalateNotes: '', nutritionOverride: null });
-  let B = null; let builderInited = false; let activePicker = null;
+  let B = null; let builderInited = false; let activePicker = null; let builderStep = 0;
+  const STEP_NAMES = ['Details', 'Ingredients', 'Method', 'Save'];
 
   function recipeToBuilder(r) {
     return { name: r.name + ' (copy)', servings: r.servings, prepTime: r.prepTime || '', cookTime: r.cookTime || '', tags: (r.tags || []).join(', '), source: r.source || 'original', sourceUrl: r.sourceUrl || '',
@@ -529,54 +589,78 @@
       B = lsGet(DRAFT_KEY, null) || blankRecipe(); builderInited = true;
       v.innerHTML = builderShell(); bindBuilderShell(v);
     }
-    if (arg && recipeById.has(arg) && B._loadedFrom !== arg) { B = recipeToBuilder(recipeById.get(arg)); B._loadedFrom = arg; toast('Loaded a copy of ' + recipeById.get(arg).name); }
+    if (arg && recipeById.has(arg) && B._loadedFrom !== arg) { B = recipeToBuilder(recipeById.get(arg)); B._loadedFrom = arg; builderStep = 0; toast('Loaded a copy of ' + recipeById.get(arg).name); }
+    if ((params.add && foodById.has(params.add)) || (params.addh && harvById.has(params.addh))) builderStep = 1;
     if (params.add && foodById.has(params.add)) { const f = foodById.get(params.add); if (!B.ingredients.some((i) => i.foodId === f.id)) { if (B.ingredients.length === 1 && !B.ingredients[0].text && !B.ingredients[0].foodId) B.ingredients = []; B.ingredients.push(Object.assign(blankIngredient(), { text: f.name, foodId: f.id })); toast('Added ' + f.name); } history.replaceState(null, '', '#/builder'); }
     if (params.addh && harvById.has(params.addh)) { const h = harvById.get(params.addh); if (!B.ingredients.some((i) => i.harvardId === h.id)) { if (B.ingredients.length === 1 && !B.ingredients[0].text && !B.ingredients[0].foodId) B.ingredients = []; B.ingredients.push(Object.assign(blankIngredient(), { text: hname(h), harvardId: h.id })); toast('Added ' + hname(h)); } history.replaceState(null, '', '#/builder'); }
-    paintBuilder();
+    paintBuilder(); setStep(builderStep, true);
   }
   function builderShell() {
     return `
-      <div class="row"><h1 class="grow">Recipe Builder</h1><button class="btn sm danger" type="button" data-act="clear">Clear</button></div>
-      <p class="subtitle">Pick ingredients from the database, enter amounts, and the oxalate and nutrition totals update as you go. Then publish straight to GitHub or copy the JSON. Drafts save automatically in this browser.</p>
+      <div class="row"><h1 class="grow">Recipe builder</h1><span class="tiny muted">Draft saved in this browser</span></div>
+      <div class="stepper" role="tablist" aria-label="Recipe builder steps">${STEP_NAMES.map((t, i) => `<button type="button" role="tab" data-step="${i}">${i + 1}. ${t}</button>`).join('')}</div>
       <div class="builder-grid">
         <div class="stack">
-          <div class="card">
-            <div class="fields">
-              <div class="field" style="grid-column:1/-1"><label for="b-name">Recipe name</label><input id="b-name" data-f="name" placeholder="e.g. Lentil vegetable soup"></div>
-              <div class="field"><label for="b-servings">Servings</label><input id="b-servings" data-f="servings" type="number" min="1" step="1"></div>
-              <div class="field"><label for="b-prep">Prep time</label><input id="b-prep" data-f="prepTime" placeholder="15 min"></div>
-              <div class="field"><label for="b-cook">Cook time</label><label class="sr-only" for="b-cook">Cook time</label><input id="b-cook" data-f="cookTime" placeholder="35 min"></div>
-              <div class="field" style="grid-column:1/-1"><label for="b-tags">Tags (comma separated)</label><input id="b-tags" data-f="tags" placeholder="soup, high-protein, meal-prep"></div>
-              <div class="field"><label for="b-source">Source</label><input id="b-source" data-f="source" placeholder="original"></div>
-              <div class="field"><label for="b-url">Source URL</label><input id="b-url" data-f="sourceUrl" type="url" placeholder="https://"></div>
+          <div class="b-panel" data-panel="0">
+            <div class="card">
+              <div class="fields">
+                <div class="field" style="grid-column:1/-1"><label for="b-name">Recipe name</label><input id="b-name" data-f="name" placeholder="e.g. Lentil vegetable soup"></div>
+                <div class="field"><label for="b-servings">Servings</label><input id="b-servings" data-f="servings" type="number" min="1" step="1"></div>
+                <div class="field"><label for="b-prep">Prep time</label><input id="b-prep" data-f="prepTime" placeholder="15 min"></div>
+                <div class="field"><label for="b-cook">Cook time</label><input id="b-cook" data-f="cookTime" placeholder="35 min"></div>
+                <div class="field" style="grid-column:1/-1"><label for="b-tags">Tags (comma separated)</label><input id="b-tags" data-f="tags" placeholder="soup, high-protein, meal-prep"></div>
+                <div class="field"><label for="b-source">Source</label><input id="b-source" data-f="source" placeholder="original"></div>
+                <div class="field"><label for="b-url">Source URL</label><input id="b-url" data-f="sourceUrl" type="url" placeholder="https://"></div>
+              </div>
+              <div class="row mt"><button class="btn sm danger" type="button" data-act="clear">Clear this draft</button></div>
             </div>
           </div>
-          <div class="card">
-            <div class="row"><h3 class="grow" style="margin:0">Ingredients</h3><button class="btn sm" type="button" data-act="add-ing">+ Add ingredient</button></div>
-            <p class="note">Start typing to match a database food. Units convert from the food's listed serving and weight; for foods without a weight, use “servings”. Override the mg if you know better.</p>
-            <div id="b-ings"></div>
+          <div class="b-panel" data-panel="1">
+            <div class="card">
+              <div class="row"><h3 class="grow" style="margin:0">Ingredients</h3><button class="btn" type="button" data-act="add-ing">${ICON.plus}Add ingredient</button></div>
+              <p class="note mt-s">Type to match a food in the database. Amounts convert from the food's listed serving. For a food with no weight on file, use servings. You can override the mg.</p>
+              <div id="b-ings"></div>
+            </div>
           </div>
-          <div class="card">
-            <div class="field"><label for="b-instr">Instructions (one step per line)</label><textarea id="b-instr" data-f="instructions" placeholder="Heat oil in a large pot…"></textarea></div>
-            <div class="field mt"><label for="b-notes">Oxalate notes</label><textarea id="b-notes" data-f="oxalateNotes" style="min-height:70px" placeholder="Why this recipe is stone-friendly, which ingredient dominates, calcium pairing…"></textarea></div>
+          <div class="b-panel" data-panel="2">
+            <div class="card">
+              <div class="field"><label for="b-instr">Instructions (one step per line)</label><textarea id="b-instr" data-f="instructions" placeholder="Heat oil in a large pot…"></textarea></div>
+              <div class="field mt"><label for="b-notes">Oxalate notes</label><textarea id="b-notes" data-f="oxalateNotes" style="min-height:70px" placeholder="Which ingredient has the most oxalate, and where the calcium comes from…"></textarea></div>
+            </div>
+          </div>
+          <div class="b-panel" data-panel="3">
+            <div class="card">
+              <h3>Save</h3>
+              <div class="actions wrap">
+                <button class="btn primary" type="button" data-act="publish">Publish to GitHub</button>
+                <button class="btn" type="button" data-act="copy-json">Copy JSON</button>
+                <button class="btn" type="button" data-act="copy-claude">Copy prompt for Claude</button>
+              </div>
+              <p class="note mt">Publishing commits the recipe to <code>data/recipes.js</code> on GitHub, and the site updates a minute later. Publishing uses a token you save once below. Or copy the JSON and paste it into a Claude session.</p>
+              <details class="mt"><summary>GitHub publisher settings</summary><div class="body" id="b-gh"></div></details>
+              <details class="mt"><summary>Recipe JSON preview</summary><div class="body"><pre id="b-json"></pre></div></details>
+            </div>
           </div>
         </div>
         <div class="builder-side stack">
           <div class="card totals" id="b-totals"></div>
           <div class="card" id="b-nutrition"></div>
-          <div class="card">
-            <h3>Save</h3>
-            <div class="row">
-              <button class="btn primary" type="button" data-act="publish">Publish to GitHub</button>
-              <button class="btn" type="button" data-act="copy-json">Copy JSON</button>
-              <button class="btn" type="button" data-act="copy-claude">Copy prompt for Claude</button>
-            </div>
-            <p class="note mt">Publish commits to <code>data/recipes.js</code> on GitHub; the site updates a minute later. It needs a token saved once below. Copy JSON if you would rather paste into a Claude Code session or edit the file on GitHub.</p>
-            <details class="mt"><summary>GitHub publisher settings</summary><div class="body" id="b-gh"></div></details>
-            <details class="mt"><summary>Recipe JSON preview</summary><div class="body"><pre id="b-json"></pre></div></details>
-          </div>
         </div>
-      </div>`;
+      </div>
+      <div class="b-bar" id="b-bar"></div>`;
+  }
+  function setStep(n, quiet) {
+    builderStep = Math.max(0, Math.min(STEP_NAMES.length - 1, n)); const v = $('#view-builder');
+    v.dataset.step = builderStep;
+    $$('.b-panel', v).forEach((el) => el.classList.toggle('active', +el.dataset.panel === builderStep));
+    $$('.stepper button', v).forEach((b) => { const i = +b.dataset.step; b.classList.toggle('active', i === builderStep); b.classList.toggle('done', i < builderStep); b.setAttribute('aria-selected', i === builderStep ? 'true' : 'false'); });
+    paintBar(computeBuilder());
+    if (!quiet) window.scrollTo(0, 0);
+  }
+  function paintBar(c) {
+    const bar = $('#b-bar'); if (!bar) return;
+    bar.innerHTML = `<div class="bar-totals"><div class="row nowrap" style="gap:0.5rem"><span class="big mg ${riskClass(c.risk)}">${fmt(c.per)} mg</span>${badge(c.risk)}</div><div class="tiny muted">per serving · ${fmt(c.total)} mg total</div></div>
+      <div class="bar-nav">${builderStep > 0 ? `<button class="btn" type="button" data-step="${builderStep - 1}">Back</button>` : ''}${builderStep < STEP_NAMES.length - 1 ? `<button class="btn primary" type="button" data-step="${builderStep + 1}">Next: ${STEP_NAMES[builderStep + 1]}</button>` : ''}</div>`;
   }
   function bindBuilderShell(v) {
     v.addEventListener('input', (e) => {
@@ -600,6 +684,7 @@
       else if (e.key === 'Escape') closePicker();
     });
     v.addEventListener('click', (e) => {
+      const st = e.target.closest('[data-step]'); if (st) { setStep(+st.dataset.step); return; }
       const pick = e.target.closest('[data-pick]');
       if (pick) { const row = pick.closest('[data-ing]'); const idx = +row.dataset.ing; const ing = B.ingredients[idx]; const [kind, id] = pick.dataset.pick.split(':');
         if (kind === 'food') { ing.foodId = id; ing.harvardId = null; ing.text = foodById.get(id).name; } else { ing.harvardId = id; ing.foodId = null; ing.text = hname(harvById.get(id)); }
@@ -607,7 +692,7 @@
       const btn = e.target.closest('[data-act]'); if (!btn) return; const act = btn.dataset.act;
       if (act === 'add-ing') { B.ingredients.push(blankIngredient()); paintIngredients(); setTimeout(() => { const last = $$('[data-ing]', v).pop(); if (last) $('[data-k="text"]', last).focus(); }, 0); }
       else if (act === 'del-ing') { B.ingredients.splice(+btn.closest('[data-ing]').dataset.ing, 1); if (!B.ingredients.length) B.ingredients.push(blankIngredient()); paintIngredients(); paintTotals(); }
-      else if (act === 'clear') { if (confirm('Clear the whole recipe draft?')) { B = blankRecipe(); saveDraft(); paintBuilder(); } }
+      else if (act === 'clear') { if (confirm('Clear the whole recipe draft?')) { B = blankRecipe(); saveDraft(); paintBuilder(); setStep(0); } }
       else if (act === 'copy-json') copyText(JSON.stringify(builderRecipeJSON(computeBuilder()), null, 2));
       else if (act === 'copy-claude') copyText(`Please add this recipe to data/recipes.js in the oxalates repository (append it to RECIPES_DB, keep the file's canonical format, bump RECIPES_META.count and lastUpdated, run node tools/validate.js, commit and push):\n\n${JSON.stringify(builderRecipeJSON(computeBuilder()), null, 2)}`);
       else if (act === 'publish') publishRecipe();
@@ -633,7 +718,7 @@
           <div class="field picker"><label>Ingredient</label><input data-k="text" value="${esc(ing.text)}" placeholder="Type to search foods…" autocomplete="off"><div class="dd"></div></div>
           <div class="field"><label>Amount</label><input data-k="qty" type="number" min="0" step="any" value="${esc(ing.qty)}"></div>
           <div class="field"><label>Unit</label><select data-k="unit">${opts.map((u) => `<option value="${u}"${(ing.unit || 'serving') === u ? ' selected' : ''}>${esc(optLabel(u))}</option>`).join('')}</select></div>
-          <button class="btn sm danger" type="button" data-act="del-ing" title="Remove" aria-label="Remove ingredient">&#10005;</button>
+          <button class="icon-btn del" type="button" data-act="del-ing" title="Remove" aria-label="Remove ingredient">${ICON.x}</button>
         </div>
         <div class="bottom" data-meta></div>
       </div>`;
@@ -682,6 +767,7 @@
         <div class="row mt"><button class="btn sm" type="button" data-act="nut-override">Enter values manually</button></div>`;
     $('#b-nutrition').innerHTML = nutHtml;
     $('#b-json').textContent = JSON.stringify(builderRecipeJSON(c), null, 2);
+    paintBar(c);
   }
   function paintGh() {
     const gh = lsGet('oxg.github', { owner: 'goodkidneys', repo: 'oxalates', branch: 'main', token: '' });
@@ -706,8 +792,8 @@
     const gh = lsGet('oxg.github', null);
     if (!gh || !gh.token) { toast('Save a GitHub token in the publisher settings first'); $('#b-gh').closest('details').open = true; return; }
     const c = computeBuilder(); const recipe = builderRecipeJSON(c);
-    if (!B.name.trim()) { toast('Give the recipe a name first'); $('#b-name').focus(); return; }
-    if (!c.count) { toast('Add at least one ingredient'); return; }
+    if (!B.name.trim()) { toast('Give the recipe a name first'); setStep(0); $('#b-name').focus(); return; }
+    if (!c.count) { toast('Add at least one ingredient'); setStep(1); return; }
     const btn = $('[data-act="publish"]'); btn.disabled = true; btn.textContent = 'Publishing…';
     try {
       const file = await ghFetch(gh, `contents/data/recipes.js?ref=${encodeURIComponent(gh.branch || 'main')}`);
@@ -723,7 +809,7 @@
       const out = header + 'const RECIPES_META = ' + JSON.stringify(meta, null, 2) + ';\n\nconst RECIPES_DB = ' + JSON.stringify(db, null, 2) + ';\n';
       await ghFetch(gh, 'contents/data/recipes.js', { method: 'PUT', body: JSON.stringify({ message: (existing >= 0 ? 'Update recipe: ' : 'Add recipe: ') + recipe.name, content: b64encode(out), sha: file.sha, branch: gh.branch || 'main' }) });
       toast('Published. The site will update in a minute or two.');
-      B = blankRecipe(); saveDraft(); paintBuilder();
+      B = blankRecipe(); saveDraft(); paintBuilder(); setStep(0);
     } catch (e) { console.error(e); alert('Publish failed: ' + e.message + '\n\nYou can still use Copy JSON and paste it into data/recipes.js on GitHub.'); }
     finally { btn.disabled = false; btn.textContent = 'Publish to GitHub'; }
   }
@@ -743,13 +829,43 @@
   const todayIso = () => isoDate(new Date());
   const fromIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let I = null; let intakeUI = { month: null, selected: null, inited: false };
+  let I = null; let intakeUI = { month: null, selected: null, inited: false }; let intakeTimer = null;
 
   function loadIntake() {
     const raw = lsGet(INTAKE_KEY, null) || {};
     I = { targets: Object.assign({}, DEFAULT_TARGETS, raw.targets || {}), days: raw.days || {}, lastSync: raw.lastSync || null };
   }
   function saveIntake() { lsSet(INTAKE_KEY, I); }
+  function ensureIntake() { if (!I) loadIntake(); }
+  const round1 = (n) => Math.round(n * 10) / 10;
+  const dayEmpty = (day) => !METRICS.some((m) => day[m.k] != null) && !day.notes && !(day.items || []).length;
+  // Store a day (or drop it when nothing is left in it) and stamp the edit time used by sync.
+  function touchDay(iso, day) { if (dayEmpty(day)) delete I.days[iso]; else { day.updated = new Date().toISOString(); I.days[iso] = day; } saveIntake(); }
+  // One serving of a food, Harvard row or recipe, as an intake item.
+  function logTarget(kind, id) {
+    if (kind === 'food') { const f = foodById.get(id); if (!f) return null; const sn = servingNutrition(f); return { t: 'food', id, name: f.name, serving: f.serving, ox: Number(f.oxalateNum) || 0, ca: sn ? Math.round(sn.calcium) : null }; }
+    if (kind === 'harvard') { const h = harvById.get(id); if (!h) return null; return { t: 'harvard', id, name: hname(h), serving: h.serving, ox: Number(h.mg) || 0, ca: null }; }
+    if (kind === 'recipe') { const r = recipeById.get(id); if (!r) return null; return { t: 'recipe', id, name: r.name, serving: '1 serving', ox: recipeOx(r).per, ca: r.nutrition && r.nutrition.calcium != null && !isNaN(+r.nutrition.calcium) ? Math.round(+r.nutrition.calcium) : null }; }
+    return null;
+  }
+  // Add one serving to a day: the item goes on the day's list and its oxalate and calcium go into the day's totals.
+  function logItem(kind, id, iso) {
+    ensureIntake(); const it = logTarget(kind, id); if (!it) return null; iso = iso || todayIso();
+    const day = Object.assign({}, I.days[iso] || {}); const items = (day.items || []).map((x) => Object.assign({}, x));
+    const ex = items.find((x) => x.t === it.t && x.id === it.id);
+    if (ex) ex.n = (ex.n || 1) + 1; else items.push(Object.assign({ n: 1 }, it));
+    day.items = items; day.oxalate = round1((day.oxalate || 0) + it.ox); if (it.ca != null) day.calcium = Math.round((day.calcium || 0) + it.ca);
+    touchDay(iso, day); return it;
+  }
+  function unlogItem(iso, idx) {
+    const day = Object.assign({}, I.days[iso] || {}); const items = (day.items || []).slice(); const it = items[idx]; if (!it) return;
+    const n = it.n || 1; items.splice(idx, 1);
+    if (day.oxalate != null) day.oxalate = Math.max(0, round1(day.oxalate - it.ox * n));
+    if (it.ca != null && day.calcium != null) day.calcium = Math.max(0, Math.round(day.calcium - it.ca * n));
+    if (items.length) day.items = items; else { delete day.items; if (day.oxalate === 0) delete day.oxalate; if (day.calcium === 0) delete day.calcium; }
+    touchDay(iso, day);
+  }
+  const itemSub = (it) => { const n = it.n || 1; return `${it.t === 'recipe' ? `${n} serving${n === 1 ? '' : 's'}` : n > 1 ? `${n} × ${esc(it.serving)}` : esc(it.serving)} · ${fmt(it.ox * n)} mg oxalate${it.ca != null ? ` · ${fmtN(it.ca * n, 0)} mg calcium` : ''}`; };
   const num = (v) => (v === '' || v == null || isNaN(+v) ? null : +v);
 
   // Status of one metric on one day: 'met' | 'near' | 'off' | 'none'
@@ -765,7 +881,15 @@
     return n ? met / n : null;
   }
   function average(keys, k) { const vals = keys.map((d) => I.days[d] && I.days[d][k]).filter((v) => v != null); return vals.length ? { avg: vals.reduce((a, b) => a + b, 0) / vals.length, n: vals.length } : null; }
-  function targetText(k) { const t = I.targets[k]; return Array.isArray(t) ? `${t[0]}–${t[1]}` : (k === 'sodium' || k === 'oxalate' ? `under ${t}` : String(t)); }
+  function targetText(k) { const t = I.targets[k]; return Array.isArray(t) ? `${fmtN(t[0])} to ${fmtN(t[1])}` : (k === 'sodium' || k === 'oxalate' ? `under ${fmtN(t)}` : fmtN(t)); }
+  // Progress toward a target: the lower bound for calcium and fluids, the limit for sodium and oxalate.
+  function meterPct(k, v) { if (v == null) return 0; const t = I.targets[k]; const goal = Array.isArray(t) ? t[0] : t; return goal ? Math.max(0, Math.min(100, (v / goal) * 100)) : 0; }
+  // Bar colour: calcium and fluids fill toward a goal, so the bar stays green. Sodium and oxalate are limits, so the bar warns near and past the limit.
+  const barState = (k, v) => (k === 'calcium' || k === 'water' ? 'met' : metricStatus(k, v));
+  function meterTile(m, v) { return `<div class="meter"><div class="l">${m.label}</div><div class="v">${v == null ? '–' : fmtN(v, m.k === 'water' || m.k === 'oxalate' ? 1 : 0)} <span>${m.unit}</span></div><div class="bar st-${barState(m.k, v)}"><i style="width:${meterPct(m.k, v)}%"></i></div><div class="t">Target ${targetText(m.k)}</div></div>`; }
+  function weekDays(iso) { const d = fromIso(iso); const lead = (d.getDay() + 6) % 7; const out = []; for (let i = 0; i < 7; i++) out.push(isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - lead + i))); return out; }
+  const scoreClass = (day) => { const sc = dayScore(day); return sc == null ? 'none' : sc >= 0.99 ? 'met' : sc >= 0.5 ? 'near' : 'off'; };
+  const statusText = (iso) => (I.days[iso] && I.days[iso].updated ? 'Saved ' + new Date(I.days[iso].updated).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'Nothing logged yet');
 
   function renderIntake() {
     const v = $('#view-intake');
@@ -773,24 +897,33 @@
       loadIntake();
       const t = new Date(); intakeUI.month = new Date(t.getFullYear(), t.getMonth(), 1); intakeUI.selected = todayIso(); intakeUI.inited = true;
       v.innerHTML = `
-        <div class="row"><h1 class="grow">Daily intake</h1><a class="btn sm" href="#/guide">Why these targets?</a></div>
-        <p class="subtitle">Log calcium, fluids, sodium and (optionally) oxalate for each day. Entries are stored in this browser; use Sync to keep a copy in a private GitHub repository and share it between devices.</p>
+        <div class="row"><h1 class="grow">Daily intake</h1><button class="btn sm" type="button" data-act="i-toggle-cal" aria-expanded="false" aria-controls="i-cal" id="i-month-btn"></button></div>
         <div class="intake-grid">
-          <div class="card" id="i-cal"></div>
-          <div class="card" id="i-editor"></div>
-          <div class="card" id="i-stats"></div>
-          <div class="card" id="i-trend"></div>
-          <div class="card" id="i-settings">
-            <details><summary>Targets</summary><div class="body" id="i-targets"></div></details>
-            <details class="mt"><summary>Sync, backup and restore</summary><div class="body" id="i-sync"></div></details>
+          <div class="stack">
+            <div id="i-week"></div>
+            <div class="card" id="i-cal" hidden></div>
+            <div class="card" id="i-editor"></div>
+            <div class="card" id="i-logged"></div>
+          </div>
+          <div class="stack">
+            <details class="fold" id="i-trends-d"><summary>Trends and averages</summary><div class="body"><div id="i-stats"></div><div id="i-trend"></div></div></details>
+            <details class="fold"><summary>Targets</summary><div class="body" id="i-targets"></div></details>
+            <details class="fold"><summary>Sync, backup, and restore</summary><div class="body" id="i-sync"></div></details>
+            <p class="note">Entries stay in this browser unless you turn on sync. <a href="#/guide">Why these targets?</a></p>
           </div>
         </div>`;
+      if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) $('#i-trends-d').open = true;
       bindIntake(v);
     }
     paintIntake();
   }
-  function paintIntake() { paintCalendar(); paintEditor(); paintStats(); paintTrend(); paintTargets(); paintSync(); }
+  function paintIntake() { paintWeek(); paintCalendar(); paintEditor(); paintStats(); paintTrend(); paintTargets(); paintSync(); }
 
+  function paintWeek() {
+    const days = weekDays(intakeUI.selected); const today = todayIso(); const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    $('#i-week').innerHTML = `<div class="week-days">${days.map((iso, i) => `<button type="button" class="wk-day${iso === intakeUI.selected ? ' sel' : ''}${iso > today ? ' future' : ''}" data-day="${iso}" aria-pressed="${iso === intakeUI.selected}" aria-label="${esc(fromIso(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}"><span class="dow">${DOW[i]}</span><span class="d">${+iso.slice(8)}</span><i class="dot ${scoreClass(I.days[iso])}"></i></button>`).join('')}</div>`;
+    const sel = fromIso(intakeUI.selected); $('#i-month-btn').textContent = `${MONTHS[sel.getMonth()]} ${sel.getFullYear()}`;
+  }
   function paintCalendar() {
     const m = intakeUI.month; const first = new Date(m.getFullYear(), m.getMonth(), 1); const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
     const lead = (first.getDay() + 6) % 7; // Monday first
@@ -811,25 +944,62 @@
   }
   function paintEditor() {
     const iso = intakeUI.selected; const day = I.days[iso] || {}; const d = fromIso(iso);
-    const nice = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const nice = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     $('#i-editor').innerHTML = `
-      <div class="row"><h3 class="grow" style="margin:0">${esc(nice)}</h3><input type="date" id="i-date" value="${iso}" max="${todayIso()}" aria-label="Pick a date"></div>
-      <div class="fields mt">${METRICS.map((m) => { const val = day[m.k]; const st = metricStatus(m.k, val); return `
-        <div class="field"><label for="i-${m.k}">${m.label} (${m.unit}) <span class="muted" style="text-transform:none;font-weight:500">target ${targetText(m.k)}</span></label>
-        <input id="i-${m.k}" data-m="${m.k}" type="number" min="0" step="${m.step}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="${m.hint}" class="st-${st}"></div>`; }).join('')}
-        <div class="field" style="grid-column:1/-1"><label for="i-notes">Notes</label><input id="i-notes" data-m="notes" value="${esc(day.notes || '')}" placeholder="e.g. tofu stir-fry, 2 coffees, salty takeout"></div>
-      </div>
-      <div class="row mt"><button class="btn primary" type="button" data-act="i-save">Save day</button>${I.days[iso] ? '<button class="btn danger" type="button" data-act="i-delete">Delete entry</button>' : ''}<span class="tiny muted right">${I.days[iso] && I.days[iso].updated ? 'saved ' + esc(new Date(I.days[iso].updated).toLocaleString()) : 'not saved yet'}</span></div>`;
+      <div class="row"><h3 class="grow" style="margin:0">${esc(nice)}</h3><span class="tiny muted" id="i-status">${esc(statusText(iso))}</span></div>
+      <div class="metrics">${METRICS.map((m) => { const val = day[m.k]; return `
+        <div class="metric" data-metric="${m.k}">
+          <div class="grow"><div class="row nowrap"><label class="grow" for="i-${m.k}">${m.label}</label><span class="tiny muted">Target ${targetText(m.k)}</span></div><div class="bar st-${barState(m.k, val)}"><i style="width:${meterPct(m.k, val)}%"></i></div></div>
+          <div class="num-in"><input id="i-${m.k}" data-m="${m.k}" type="number" min="0" step="${m.step}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="0"><span>${m.unit}</span></div>
+        </div>`; }).join('')}</div>
+      <div class="actions"><button class="btn primary" type="button" data-act="i-pick" aria-expanded="false" aria-controls="i-picker">${ICON.plus}Food or recipe</button><button class="btn" type="button" data-act="i-water">${ICON.plus}250 ml water</button></div>
+      <div class="picker i-picker" id="i-picker" hidden><label class="sr-only" for="i-pick-in">Search a food or recipe to log</label><input id="i-pick-in" placeholder="Search a food or recipe to log" autocomplete="off"><div class="dd"></div></div>`;
+    paintLogged();
+  }
+  function paintLogged() {
+    const iso = intakeUI.selected; const day = I.days[iso] || {}; const items = day.items || [];
+    $('#i-logged').innerHTML = `<h3>Logged ${iso === todayIso() ? 'today' : 'this day'}</h3>
+      ${items.length ? `<ul class="logged">${items.map((it, k) => `<li><div class="grow"><div class="name"><a href="#/${esc(it.t)}/${esc(it.id)}">${esc(it.name)}</a></div><div class="sub">${itemSub(it)}</div></div><button class="icon-btn" type="button" data-unlog="${k}" aria-label="Remove ${esc(it.name)}">${ICON.x}</button></li>`).join('')}</ul>` : '<p class="note">Foods and recipes you log appear here. Their oxalate and calcium are added to the numbers above.</p>'}
+      <div class="field mt-s"><label for="i-notes">Notes</label><input id="i-notes" data-m="notes" value="${esc(day.notes || '')}" placeholder="Add a note for this day"></div>
+      ${I.days[iso] ? '<div class="row mt-s"><button class="btn sm danger" type="button" data-act="i-delete">Delete this day</button></div>' : ''}`;
+  }
+  // Update bars, dots and the saved time without touching the inputs (keeps focus while typing).
+  function paintMeters() {
+    const iso = intakeUI.selected; const day = I.days[iso] || {};
+    for (const m of METRICS) { const bar = $(`[data-metric="${m.k}"] .bar`, $('#i-editor')); if (!bar) continue; bar.className = 'bar st-' + barState(m.k, day[m.k]); bar.firstElementChild.style.width = meterPct(m.k, day[m.k]) + '%'; }
+    const st = $('#i-status'); if (st) st.textContent = statusText(iso);
+  }
+  // Save what is typed in the day editor. Runs shortly after typing stops and when a field loses focus.
+  function commitEditor() {
+    clearTimeout(intakeTimer); intakeTimer = null;
+    const iso = intakeUI.selected; const prev = I.days[iso] || {}; const day = Object.assign({}, prev);
+    for (const m of METRICS) { const el = $(`#i-${m.k}`); if (!el) return; const val = num(el.value); if (val == null) delete day[m.k]; else day[m.k] = val; }
+    const ne = $('#i-notes'); const notes = ne ? ne.value.trim() : (prev.notes || ''); if (notes) day.notes = notes; else delete day.notes;
+    const strip = (x) => { const c = Object.assign({}, x); delete c.updated; return JSON.stringify(c); };
+    if (strip(day) === strip(prev)) return;
+    touchDay(iso, day); paintWeek(); paintCalendar(); paintMeters(); paintStats(); paintTrend();
+    if (document.activeElement !== ne) paintLogged();
+  }
+  function openLogPicker() {
+    const box = $('#i-picker'); const dd = $('.dd', box); const q = $('#i-pick-in').value.trim();
+    if (q.length < 2) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
+    const res = search(q, 6);
+    const items = res.foods.map((x) => ({ k: 'food', o: x.e.obj })).concat(res.recipes.map((x) => ({ k: 'recipe', o: x.e.obj })), res.harvard.map((x) => ({ k: 'harvard', o: x.e.obj }))).slice(0, 14);
+    dd.innerHTML = items.length ? items.map((it) => it.k === 'food'
+      ? `<div data-logpick="food:${it.o.id}"><span>${highlight(it.o.name, q)} <span class="s">${esc(it.o.serving)}</span></span>${mgSpan(it.o.oxalateMg, it.o.riskLevel)}</div>`
+      : it.k === 'recipe' ? `<div data-logpick="recipe:${it.o.id}"><span>${highlight(it.o.name, q)} <span class="s">1 serving · recipe</span></span><span class="mg ${riskClass(it.o.riskLevel || recipeRisk(recipeOx(it.o).per))}">${fmt(recipeOx(it.o).per)} mg</span></div>`
+        : `<div data-logpick="harvard:${it.o.id}"><span>${highlight(hname(it.o), q)} <span class="s">${esc(it.o.serving)} · Harvard</span></span><span class="mg ${riskClass(foodRisk(it.o.mg))}">${fmt(it.o.mg)} mg</span></div>`).join('') : '<div class="muted small">No match. Type the numbers in above.</div>';
+    dd.classList.add('open');
   }
   function paintStats() {
-    const keys = Object.keys(I.days).sort(); const today = todayIso();
+    const keys = Object.keys(I.days).sort();
     const last = (n) => { const out = []; for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); out.push(isoDate(d)); } return out; };
     const wk = last(7), mo = last(30);
     const m = intakeUI.month; const monthKeys = keys.filter((k) => k.startsWith(`${m.getFullYear()}-${pad2(m.getMonth() + 1)}`));
-    const row = (label, ks) => `<tr><th>${label}</th>${METRICS.map((mm) => { const a = average(ks, mm.k); return `<td class="num">${a ? `<span class="st-${metricStatus(mm.k, a.avg)}">${fmt(a.avg, mm.k === 'water' ? 1 : 0)}</span> <span class="tiny muted">${a.n}d</span>` : '<span class="muted">–</span>'}</td>`; }).join('')}</tr>`;
+    const cell = (mm, ks) => { const a = average(ks, mm.k); return `<td class="num">${a ? `<span class="st-${metricStatus(mm.k, a.avg)}">${fmtN(a.avg, mm.k === 'water' || mm.k === 'oxalate' ? 1 : 0)}</span> <span class="tiny muted">${a.n}d</span>` : '<span class="muted">–</span>'}</td>`; };
     let streak = 0; for (let i = 0; ; i++) { const d = new Date(); d.setDate(d.getDate() - i); const k = isoDate(d); if (I.days[k] && dayScore(I.days[k]) >= 0.99) streak++; else if (i === 0 && !I.days[k]) continue; else break; if (i > 400) break; }
-    $('#i-stats').innerHTML = `<h3>Averages</h3><div class="tbl-wrap"><table class="tbl"><tr><th></th>${METRICS.map((mm) => `<th class="num">${mm.label}<br><span class="tiny muted">${mm.unit}</span></th>`).join('')}</tr>${row('Last 7 days', wk)}${row('Last 30 days', mo)}${row(MONTHS[m.getMonth()], monthKeys)}</table></div>
-      <p class="note mt">${keys.length} days logged${keys.length ? `, first ${esc(keys[0])}` : ''}. ${streak ? `Current streak with all targets met: ${streak} day${streak === 1 ? '' : 's'}.` : ''} Today is ${today}.</p>`;
+    $('#i-stats').innerHTML = `<h3>Averages</h3><div class="tbl-wrap"><table class="tbl"><tr><th></th><th class="num">7 days</th><th class="num">30 days</th><th class="num">${MONTHS[m.getMonth()].slice(0, 3)}</th></tr>${METRICS.map((mm) => `<tr><th>${mm.label} <span class="tiny muted">${mm.unit}</span></th>${cell(mm, wk)}${cell(mm, mo)}${cell(mm, monthKeys)}</tr>`).join('')}</table></div>
+      <p class="note mt-s">${keys.length} day${keys.length === 1 ? '' : 's'} logged${keys.length ? `, first ${esc(keys[0])}` : ''}.${streak ? ` Current streak with all targets met: ${streak} day${streak === 1 ? '' : 's'}.` : ''}</p>`;
   }
   function paintTrend() {
     const n = 30; const days = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(isoDate(d)); }
@@ -851,7 +1021,7 @@
           <text class="ax" x="${padL}" y="${H - 3}">${days[0].slice(5)}</text><text class="ax" x="${W - 4}" y="${H - 3}" text-anchor="end">${days[n - 1].slice(5)}</text>
         </svg></div>`;
     }).join('');
-    $('#i-trend').innerHTML = `<h3>Last 30 days</h3><p class="note">Shaded band or line marks the target. Hover a bar for the value.</p>${charts}`;
+    $('#i-trend').innerHTML = `<h3 class="mt">Last 30 days</h3><p class="note">The shaded band or dotted line is the target.</p>${charts}`;
   }
   function paintTargets() {
     $('#i-targets').innerHTML = `<p class="note">Defaults follow the guide: calcium 1,000–1,200 mg with meals, fluids 2.5–3 L, sodium under 2,300 mg, oxalate under 100 mg (only relevant if a 24-hour urine showed high oxalate).</p>
@@ -882,11 +1052,6 @@
       <div class="row"><button class="btn sm" type="button" data-act="i-export-json">Download JSON</button><button class="btn sm" type="button" data-act="i-export-csv">Download CSV</button><label class="btn sm" for="i-import">Import JSON<input id="i-import" type="file" accept="application/json,.json" class="sr-only"></label><button class="btn sm danger" type="button" data-act="i-clear">Erase all entries</button></div>`;
   }
 
-  function readEditor() {
-    const day = {}; for (const m of METRICS) { const v = num($(`#i-${m.k}`).value); if (v != null) day[m.k] = v; }
-    const notes = $('#i-notes').value.trim(); if (notes) day.notes = notes;
-    return day;
-  }
   function mergeIntake(remote) {
     if (!remote || typeof remote !== 'object') return 0; let changed = 0;
     const rd = remote.days || {};
@@ -917,26 +1082,36 @@
 
   function bindIntake(v) {
     v.addEventListener('click', (e) => {
-      const cell = e.target.closest('[data-day]'); if (cell) { intakeUI.selected = cell.dataset.day; paintCalendar(); paintEditor(); return; }
-      const nav = e.target.closest('[data-cal]'); if (nav) { const n = +nav.dataset.cal; if (n === 0) { const t = new Date(); intakeUI.month = new Date(t.getFullYear(), t.getMonth(), 1); intakeUI.selected = todayIso(); } else intakeUI.month = new Date(intakeUI.month.getFullYear(), intakeUI.month.getMonth() + n, 1); paintCalendar(); paintEditor(); paintStats(); return; }
+      const cell = e.target.closest('[data-day]'); if (cell) { commitEditor(); intakeUI.selected = cell.dataset.day; const d = fromIso(intakeUI.selected); intakeUI.month = new Date(d.getFullYear(), d.getMonth(), 1); paintWeek(); paintCalendar(); paintEditor(); paintStats(); return; }
+      const nav = e.target.closest('[data-cal]'); if (nav) { commitEditor(); const n = +nav.dataset.cal; if (n === 0) { const t = new Date(); intakeUI.month = new Date(t.getFullYear(), t.getMonth(), 1); intakeUI.selected = todayIso(); } else intakeUI.month = new Date(intakeUI.month.getFullYear(), intakeUI.month.getMonth() + n, 1); paintWeek(); paintCalendar(); paintEditor(); paintStats(); return; }
+      const lp = e.target.closest('[data-logpick]'); if (lp) { commitEditor(); const i = lp.dataset.logpick.indexOf(':'); const it = logItem(lp.dataset.logpick.slice(0, i), lp.dataset.logpick.slice(i + 1), intakeUI.selected); paintIntake(); if (it) toast('Added ' + it.name); return; }
+      const un = e.target.closest('[data-unlog]'); if (un) { commitEditor(); unlogItem(intakeUI.selected, +un.dataset.unlog); paintIntake(); return; }
       const btn = e.target.closest('[data-act]'); if (!btn) return; const act = btn.dataset.act;
-      if (act === 'i-save') { const day = readEditor(); if (!Object.keys(day).length) { toast('Enter at least one value'); return; } day.updated = new Date().toISOString(); I.days[intakeUI.selected] = day; saveIntake(); paintIntake(); toast('Saved ' + intakeUI.selected); }
-      else if (act === 'i-delete') { if (confirm('Delete the entry for ' + intakeUI.selected + '?')) { delete I.days[intakeUI.selected]; saveIntake(); paintIntake(); } }
+      if (act === 'i-toggle-cal') { const cal = $('#i-cal'); cal.hidden = !cal.hidden; btn.setAttribute('aria-expanded', cal.hidden ? 'false' : 'true'); }
+      else if (act === 'i-pick') { const box = $('#i-picker'); box.hidden = !box.hidden; btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true'); if (!box.hidden) $('#i-pick-in').focus(); }
+      else if (act === 'i-water') { commitEditor(); const iso = intakeUI.selected; const day = Object.assign({}, I.days[iso] || {}); day.water = Math.round(((day.water || 0) + 0.25) * 100) / 100; touchDay(iso, day); paintIntake(); toast('Added 250 ml'); }
+      else if (act === 'i-delete') { if (confirm('Delete everything logged for ' + intakeUI.selected + '?')) { clearTimeout(intakeTimer); delete I.days[intakeUI.selected]; saveIntake(); paintIntake(); } }
       else if (act === 'i-targets-save') { const t = JSON.parse(JSON.stringify(I.targets)); $$('[data-t]', v).forEach((inp) => { const val = num(inp.value); if (val == null) return; const [k, i] = inp.dataset.t.split('.'); if (i != null) t[k][+i] = val; else t[k] = val; }); I.targets = t; I.targetsUpdated = new Date().toISOString(); saveIntake(); paintIntake(); toast('Targets saved'); }
       else if (act === 'i-targets-reset') { I.targets = JSON.parse(JSON.stringify(DEFAULT_TARGETS)); I.targetsUpdated = new Date().toISOString(); saveIntake(); paintIntake(); }
       else if (act === 'i-gh-save') { lsSet(INTAKE_GH_KEY, { owner: $('#ig-owner').value.trim(), repo: $('#ig-repo').value.trim(), branch: $('#ig-branch').value.trim() || 'main', path: $('#ig-path').value.trim() || 'intake.json', token: $('#ig-token').value.trim() }); toast('Sync settings saved in this browser'); paintSync(); }
       else if (act === 'i-gh-forget') { try { localStorage.removeItem(INTAKE_GH_KEY); } catch (err) { /* ignore */ } paintSync(); }
-      else if (act === 'i-sync') syncIntake();
-      else if (act === 'i-export-json') download('oxalate-intake-' + todayIso() + '.json', JSON.stringify(exportIntake(), null, 2), 'application/json');
-      else if (act === 'i-export-csv') download('oxalate-intake-' + todayIso() + '.csv', intakeCsv(), 'text/csv');
-      else if (act === 'i-clear') { if (confirm('Erase every intake entry stored in this browser? (A synced copy in your private repository is not touched.)')) { I.days = {}; saveIntake(); paintIntake(); } }
+      else if (act === 'i-sync') { commitEditor(); syncIntake(); }
+      else if (act === 'i-export-json') { commitEditor(); download('oxalate-intake-' + todayIso() + '.json', JSON.stringify(exportIntake(), null, 2), 'application/json'); }
+      else if (act === 'i-export-csv') { commitEditor(); download('oxalate-intake-' + todayIso() + '.csv', intakeCsv(), 'text/csv'); }
+      else if (act === 'i-clear') { if (confirm('Erase every intake entry stored in this browser? (A synced copy in your private repository is not touched.)')) { clearTimeout(intakeTimer); I.days = {}; saveIntake(); paintIntake(); } }
     });
     v.addEventListener('change', (e) => {
-      if (e.target.id === 'i-date' && e.target.value) { intakeUI.selected = e.target.value; const d = fromIso(e.target.value); intakeUI.month = new Date(d.getFullYear(), d.getMonth(), 1); paintCalendar(); paintEditor(); }
+      if (e.target.dataset.m) commitEditor();
       if (e.target.id === 'i-import' && e.target.files[0]) { const r = new FileReader(); r.onload = () => { try { const n = mergeIntake(JSON.parse(r.result)); saveIntake(); paintIntake(); toast(`Imported ${n} day${n === 1 ? '' : 's'}`); } catch (err) { alert('Could not read that file: ' + err.message); } }; r.readAsText(e.target.files[0]); e.target.value = ''; }
     });
-    v.addEventListener('input', (e) => { const m = e.target.dataset.m; if (m && m !== 'notes') e.target.className = 'st-' + metricStatus(m, num(e.target.value)); });
-    v.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.m) { e.preventDefault(); $('[data-act="i-save"]', v).click(); } });
+    v.addEventListener('input', (e) => {
+      if (e.target.id === 'i-pick-in') { openLogPicker(); return; }
+      if (e.target.dataset.m) { clearTimeout(intakeTimer); intakeTimer = setTimeout(commitEditor, 500); }
+    });
+    v.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.dataset.m) { e.preventDefault(); commitEditor(); e.target.blur(); }
+      if (e.target.id === 'i-pick-in') { const items = $$('[data-logpick]', $('#i-picker')); if (e.key === 'Enter' && items.length) { e.preventDefault(); items[0].click(); } else if (e.key === 'Escape') { $('#i-picker').hidden = true; } }
+    });
   }
 
   // ------------------------------------------------------------------ sources
@@ -956,15 +1131,11 @@
   }
 
   // ------------------------------------------------------------------ theme
-  function initTheme() {
-    const btn = $('#themeToggle');
-    btn.addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = cur ? cur === 'dark' : prefersDark;
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('oxg.theme', next); } catch (e) { /* ignore */ }
-    });
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = (cur ? cur === 'dark' : prefersDark) ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('oxg.theme', next); } catch (e) { /* ignore */ }
   }
 
   // ------------------------------------------------------------------ init
@@ -972,9 +1143,14 @@
     $('#searchInput').addEventListener('input', onSearchInput);
     $('#searchInput').addEventListener('keydown', onSearchKey);
     $('#searchClear').addEventListener('click', () => { $('#searchInput').value = ''; $('#searchWrap').classList.remove('has-value'); location.hash = '#/'; });
-    document.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) goBack(); });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-back]')) { goBack(); return; }
+      if (e.target.closest('[data-theme-toggle]')) { toggleTheme(); return; }
+      const all = e.target.closest('[data-steps-all]'); if (all) { const ol = all.parentElement.querySelector('.steps'); if (ol) ol.classList.remove('collapsed'); all.remove(); return; }
+      const log = e.target.closest('[data-log]');
+      if (log) { const i = log.dataset.log.indexOf(':'); const it = logItem(log.dataset.log.slice(0, i), log.dataset.log.slice(i + 1)); if (it) toast('Added to today: ' + it.name); }
+    });
     document.addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#searchInput').focus(); } });
-    initTheme();
     window.addEventListener('hashchange', route);
     route();
   }
