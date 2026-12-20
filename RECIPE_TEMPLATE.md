@@ -45,7 +45,8 @@ oxalate and nutrition numbers. This file documents the format for hand edits and
   "totalOxalateMg": 15.4,
   "oxalatePerServing": 3.9,
   "riskLevel": "LOW",
-  "oxalateNotes": "Low oxalate with excellent calcium from kale.",
+  "notes": ["To try: swap bok choy for the kale."],
+  "oxalateNotes": ["Low oxalate, with excellent calcium from kale.", "Largest source: chickpeas."],
   "source": "original",
   "sourceUrl": null,
   "dateAdded": "2026-09-25"
@@ -63,7 +64,8 @@ oxalate and nutrition numbers. This file documents the format for hand edits and
 | `ingredients[].grams` | computed weight, `null` when unknown; drives nutrition |
 | `ingredients[].oxalateMg` | oxalate for the amount used (not per serving of the food) |
 | `ingredients[].oxalateSource` | `FOODS_DB`, `HARVARD`, `manual` (typed in), or `estimated` (no database match) |
-| `notes` | optional array of short paragraphs shown under "Before you start" (method notes, coagulant options); hand-added, the builder doesn't write it |
+| `notes` | optional array of short notes, shown as bullets in the **Notes** section above the instructions: options, swaps, and things to know first. One idea per note. Start a note with a short label and a colon (`To try: …`, `Peach jam option: …`) and the site shows the label in bold |
+| `oxalateNotes` | array of short notes, shown as bullets under **Oxalate notes**: the largest source, the calcium pairing, the basis for each estimate. Same label rule. An older single string still works; the site splits it on line breaks |
 | `nutrition` | **per serving**: calories (kcal), protein/fat/carbs/fiber (g), calcium (mg) |
 | `nutritionSource` | `computed` (from per-100 g values), `manual`, or `estimated` |
 | `riskLevel` | per serving: ≤10 LOW, ≤25 MODERATE, ≤50 HIGH, else VERY HIGH |

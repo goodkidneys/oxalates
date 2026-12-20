@@ -104,7 +104,11 @@ const RECIPES_DB = [
     "totalOxalateMg": 16,
     "oxalatePerServing": 2.7,
     "riskLevel": "LOW",
-    "oxalateNotes": "Very low oxalate per serving. Lentils contribute the most but are well within safe range when spread across 6 servings. Boiling lentils reduces oxalate further.",
+    "oxalateNotes": [
+      "Very low oxalate per serving.",
+      "Largest source: lentils. They’re well within a safe range when spread across 6 servings.",
+      "Boiling lentils reduces oxalate further."
+    ],
     "source": "original",
     "sourceUrl": null,
     "dateAdded": "2026-04-01"
@@ -197,7 +201,10 @@ const RECIPES_DB = [
     "totalOxalateMg": 15.4,
     "oxalatePerServing": 3.9,
     "riskLevel": "LOW",
-    "oxalateNotes": "Low oxalate with excellent calcium from kale (41% absorption). Chickpeas are one of the safest legume options at 6 mg per cup cooked.",
+    "oxalateNotes": [
+      "Low oxalate, with excellent calcium from kale (41% absorption).",
+      "Chickpeas are one of the safest legume options at 6 mg per cup cooked."
+    ],
     "source": "original",
     "sourceUrl": null,
     "dateAdded": "2026-04-01"
@@ -297,7 +304,12 @@ const RECIPES_DB = [
     "totalOxalateMg": 28.3,
     "oxalatePerServing": 7.1,
     "riskLevel": "LOW",
-    "oxalateNotes": "Moderate total oxalate but safe per serving. Tofu contributes the most — calcium-set tofu simultaneously provides excellent calcium that binds oxalate in the gut. Bok choy adds another 85 mg absorbable calcium per cup. This is an ideal calcium-with-meals bowl.",
+    "oxalateNotes": [
+      "Moderate total oxalate, but safe per serving.",
+      "Largest source: tofu. Calcium-set tofu also provides excellent calcium, which binds oxalate in the gut.",
+      "Bok choy adds another 85 mg of absorbable calcium per cup.",
+      "This is an ideal calcium-with-meals bowl."
+    ],
     "source": "original",
     "sourceUrl": null,
     "dateAdded": "2026-04-01"
@@ -359,7 +371,12 @@ const RECIPES_DB = [
     "totalOxalateMg": 60,
     "oxalatePerServing": 12,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "Moderate oxalate from soybeans. About 40–60% of soybean oxalate transfers to the milk (the rest stays in the okara pulp). This version has minimal calcium since lemon juice doesn't add any — pair with a calcium-rich side to bind oxalate in the gut. Tofu made with lemon juice has a more curdled, chunky texture compared to gypsum versions.",
+    "oxalateNotes": [
+      "Moderate oxalate from soybeans.",
+      "About 40–60% of soybean oxalate transfers to the milk. The rest stays in the okara pulp.",
+      "Calcium: minimal, since lemon juice doesn’t add any. Pair this tofu with a calcium-rich side to bind oxalate in the gut.",
+      "Texture: tofu made with lemon juice is more curdled and chunky than the gypsum versions."
+    ],
     "source": "Mary's Test Kitchen",
     "sourceUrl": "https://www.marystestkitchen.com/diy-silken-tofu-soy-beans-lemon-juice/",
     "dateAdded": "2026-04-03"
@@ -423,7 +440,14 @@ const RECIPES_DB = [
     "totalOxalateMg": 60,
     "oxalatePerServing": 12,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "Moderate oxalate from soybeans, but gypsum (calcium sulfate) adds ~280 mg calcium per serving — this is excellent for stone formers since calcium binds oxalate in the gut. The calcium-to-oxalate ratio makes this a much better choice than the lemon juice version for kidney stone prevention. Gypsum also produces a smoother, more cohesive texture than lemon juice. Adapted from Mary's Test Kitchen GDL recipe — gypsum replaces GDL as the coagulant. Steaming method is recommended for gypsum (pour-over is unreliable with gypsum at home).",
+    "oxalateNotes": [
+      "Moderate oxalate from soybeans.",
+      "Calcium: gypsum (calcium sulfate) adds ~280 mg per serving. That’s excellent for stone formers, since calcium binds oxalate in the gut.",
+      "The calcium-to-oxalate ratio makes this a much better choice than the lemon juice version for kidney stone prevention.",
+      "Texture: gypsum produces a smoother, more cohesive tofu than lemon juice.",
+      "Source: adapted from Mary’s Test Kitchen GDL recipe. Gypsum replaces GDL as the coagulant.",
+      "Method: steaming is recommended for gypsum. Pour-over is unreliable with gypsum at home."
+    ],
     "source": "Mary's Test Kitchen (adapted: gypsum replaces GDL)",
     "sourceUrl": "https://www.marystestkitchen.com/how-to-make-silken-tofu-easier-firmer-with-gdl-pour-over-vs-steaming-methods/",
     "dateAdded": "2026-04-03"
@@ -487,7 +511,12 @@ const RECIPES_DB = [
     "totalOxalateMg": 35,
     "oxalatePerServing": 7,
     "riskLevel": "LOW",
-    "oxalateNotes": "Lower oxalate than the firm version due to using fewer soybeans (130g vs 225g). Still gets the full calcium benefit from gypsum coagulant (~280 mg/serving). This thin soy milk version produces a jiggly, delicate tofu ideal for Chinese-style desserts (doufu fa). More weeping than the firm version. Adapted from Mary's Test Kitchen GDL recipe — gypsum replaces GDL, steaming method used (recommended for gypsum reliability).",
+    "oxalateNotes": [
+      "Lower oxalate than the firm version, because it uses fewer soybeans (130g vs 225g).",
+      "Calcium: still the full benefit from the gypsum coagulant (~280 mg/serving).",
+      "Texture: this thin soy milk version produces a jiggly, delicate tofu, ideal for Chinese-style desserts (doufu fa). It weeps more than the firm version.",
+      "Source: adapted from Mary’s Test Kitchen GDL recipe. Gypsum replaces GDL, and the steaming method is used (recommended for gypsum reliability)."
+    ],
     "source": "Mary's Test Kitchen (adapted: gypsum replaces GDL)",
     "sourceUrl": "https://www.marystestkitchen.com/how-to-make-silken-tofu-easier-firmer-with-gdl-pour-over-vs-steaming-methods/",
     "dateAdded": "2026-04-03"
@@ -595,7 +624,13 @@ const RECIPES_DB = [
     "totalOxalateMg": 45,
     "oxalatePerServing": 11.3,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "Estimate. Nobody has measured homemade tofu made this way. The 45 mg total is on the same basis as this site's steamed tofu recipes, about 0.27 mg per gram of dried soybeans. As a cross-check, the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 48 mg for a 450 g block. OHF has tofu lower, at 8 mg per ½ cup. Gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut. Nutrition is approximate, from USDA values for regular tofu made with calcium sulfate. Calcium varies with how much gypsum stays in the curd.",
+    "oxalateNotes": [
+      "Estimate. Nobody has measured homemade tofu made this way.",
+      "Basis: the 45 mg total is on the same basis as this site’s steamed tofu recipes, about 0.27 mg per gram of dried soybeans.",
+      "Cross-check: the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 48 mg for a 450 g block. OHF has tofu lower, at 8 mg per ½ cup.",
+      "Calcium: gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut.",
+      "Nutrition: approximate, from USDA values for regular tofu made with calcium sulfate. Calcium varies with how much gypsum stays in the curd."
+    ],
     "source": "Adapted from Andrea Nguyen (Asian Tofu)",
     "sourceUrl": "https://www.foodrepublic.com/2018/03/16/homemade-tofu/",
     "dateAdded": "2026-12-19"
@@ -680,7 +715,13 @@ const RECIPES_DB = [
     "totalOxalateMg": 60,
     "oxalatePerServing": 15,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "Estimate. Nobody has measured homemade tofu made this way. The 60 mg total matches this site's steamed firm silken recipe, which uses the same beans. No oxalate is subtracted for the whey that drains off. As a cross-check, the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 42 mg for a 400 g block. OHF has tofu lower, at 8 mg per ½ cup. Gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut. Nutrition is approximate, from USDA values for regular tofu made with calcium sulfate.",
+    "oxalateNotes": [
+      "Estimate. Nobody has measured homemade tofu made this way.",
+      "Basis: the 60 mg total matches this site’s steamed firm silken recipe, which uses the same beans. No oxalate is subtracted for the whey that drains off.",
+      "Cross-check: the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 42 mg for a 400 g block. OHF has tofu lower, at 8 mg per ½ cup.",
+      "Calcium: gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut.",
+      "Nutrition: approximate, from USDA values for regular tofu made with calcium sulfate."
+    ],
     "source": "Adapted from Mary's Test Kitchen and Preserved (Hodo Soy Foods)",
     "sourceUrl": "https://www.marystestkitchen.com/diy-silken-tofu-soy-beans-lemon-juice/",
     "dateAdded": "2026-12-19"
@@ -854,14 +895,25 @@ const RECIPES_DB = [
         "oxalateSource": "manual"
       },
       {
-        "name": "Unsweetened pineapple juice (simmered down to about ¾ cup)",
-        "amount": "2 cups",
-        "qty": 16,
+        "name": "Unsweetened pineapple juice",
+        "amount": "1 cup",
+        "qty": 8,
         "unit": "oz",
         "foodId": "juice-pineapple",
         "harvardId": null,
-        "grams": 501,
-        "oxalateMg": 5.1,
+        "grams": 251,
+        "oxalateMg": 2.5,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Crushed pineapple (canned in juice and drained, or fresh)",
+        "amount": "1 cup",
+        "qty": 1,
+        "unit": "cup",
+        "foodId": "pineapple",
+        "harvardId": null,
+        "grams": 166,
+        "oxalateMg": 10.4,
         "oxalateSource": "FOODS_DB"
       },
       {
@@ -876,6 +928,13 @@ const RECIPES_DB = [
         "oxalateSource": "estimated"
       }
     ],
+    "notes": [
+      "To try: swap dried mushroom crumbles for the tofu or the lentils. Add them in step 4 with 1 cup of water, and cook until the pan is dry.",
+      "Peach jam option: use 1 cup of peach jam in place of the pineapple juice and crushed pineapple. Thin it with ¼ cup of water and 1 tbsp of vinegar, and skip the simmering. The sauce is then about 9 mg of oxalate in place of 13 mg.",
+      "Pineapple: use crushed pineapple canned in juice, or fresh. Pineapple canned in heavy syrup has about twice the oxalate.",
+      "Changes from the original: no oil; tofu and lentils in place of TVP; chickpea flour in place of vital wheat gluten; sage, thyme, and white pepper in place of cumin, fennel, and black pepper; a pineapple glaze in place of cranberry sauce.",
+      "Not kitchen-tested yet. Bake two test meatballs before you roll the whole batch."
+    ],
     "instructions": [
       "Freeze the tofu in its package, then thaw it. Freeze and thaw it once more if you have time. Squeeze out as much water as you can, then crumble the tofu small.",
       "Stir the ground flaxseed into 5 tbsp of water. Set it aside to thicken.",
@@ -884,28 +943,35 @@ const RECIPES_DB = [
       "Mash the lentils roughly with a fork. Add the lentils, flax mixture, and chickpea flour to the pan. Knead by hand until a pressed handful holds. If the mix is crumbly, pulse a third of it in a food processor. If it’s wet, add chickpea flour a tablespoon at a time.",
       "Heat the oven to 350°F (175°C). Line a large baking pan with parchment. Roll the mix into firm balls of 1 to 2 tbsp each, about 21 in all.",
       "Bake 20 minutes, turn the meatballs, then bake 15 to 20 minutes more, until they’re firm and browned. Rest them 10 minutes.",
-      "While the meatballs bake, simmer the pineapple juice in a wide pan over medium heat for 20 to 30 minutes, until it’s syrupy and down to about ¾ cup.",
+      "While the meatballs bake, simmer the pineapple juice and crushed pineapple in a wide pan over medium heat for 15 to 20 minutes, until the mixture is thick and jammy.",
       "Pour the glaze into a slow cooker and stir in the chili garlic sauce or hot sauce. Heat on LOW for about 10 minutes.",
       "Fold the meatballs gently into the glaze. Cover and heat 10 minutes more, then hold on WARM to serve."
     ],
-    "notes": [
-      "To try: swap dried mushroom crumbles for the tofu or the lentils. Add them in step 4 with 1 cup of water, and cook until the pan is dry.",
-      "Sauce option: use 1 cup of peach jam in place of the reduced pineapple juice. Thin it with ¼ cup of water and 1 tbsp of vinegar. No simmering is needed. The jam version is about 9 mg for the sauce in place of 5 mg.",
-      "Not kitchen-tested yet. Bake two test meatballs before you roll the whole batch."
-    ],
     "nutrition": {
-      "calories": 148,
+      "calories": 141,
       "protein": 8.9,
       "fat": 3.4,
-      "carbs": 21.9,
-      "fiber": 4,
-      "calcium": 131
+      "carbs": 20.4,
+      "fiber": 4.3,
+      "calcium": 130
     },
     "nutritionSource": "estimated",
-    "totalOxalateMg": 86.7,
-    "oxalatePerServing": 12.4,
+    "totalOxalateMg": 94.5,
+    "oxalatePerServing": 13.5,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "About 12 mg per serving of 3 meatballs. Tofu is the largest source at about 37 mg per batch, and it’s calcium-set, so the calcium arrives with the oxalate. The tofu figure is the Harvard soft tofu value (10.6 mg per 100 g). OHF lists tofu at 8 mg per 100 g, and no one has published a value for medium-firm tofu. The glaze is 2 cups of pineapple juice at the Harvard measured value of 1.9 mg per 6 oz. Simmering removes water, not oxalate, so the reduced glaze has the same 5 mg. The spice, rosemary, and chickpea flour values are from the OHF list (pages updated July 2026). Bouillon powder and chili garlic sauce have no published values and count as 0 here. OHF lists Tabasco-style hot sauce at 3 mg per 100 g. Changes from the original: no oil; tofu and lentils in place of TVP; chickpea flour in place of vital wheat gluten; sage, thyme, and white pepper in place of cumin, fennel, and black pepper; a pineapple juice glaze in place of cranberry sauce. To try: dried mushroom crumbles (OHF: 76 mg per 100 g dry). The peach jam option is 8 mg per cup at the Harvard measured value for jams (0.5 mg per tbsp), plus 1 mg for the vinegar (OHF). Nutrition is an estimate from the ingredients with known weights.",
+    "oxalateNotes": [
+      "About 13.5 mg per serving of 3 meatballs.",
+      "Largest source: tofu, at about 37 mg per batch. It’s calcium-set, so the calcium arrives with the oxalate.",
+      "Tofu basis: the Harvard soft tofu value (10.6 mg per 100 g). OHF lists tofu at 8 mg per 100 g, and no one has published a value for medium-firm tofu.",
+      "Glaze: about 13 mg. The juice is 2.5 mg per cup at the Harvard measured value (1.9 mg per 6 oz). The crushed pineapple is 10.4 mg per cup at the Harvard value (5.2 mg per ½ cup, calculated, not measured).",
+      "Other pineapple values: OHF has pineapple at 7 mg per ½ cup. Pineapple canned in heavy syrup is 11.9 mg per ½ cup (Harvard, measured).",
+      "Simmering removes water, not oxalate.",
+      "OHF values: the spices, rosemary, and chickpea flour (pages updated July 2026).",
+      "Not counted: bouillon powder and chili garlic sauce have no published values. OHF lists Tabasco-style hot sauce at 3 mg per 100 g.",
+      "Mushroom option: OHF has dried mushrooms at 76 mg per 100 g dry.",
+      "Peach jam option: 8 mg per cup at the Harvard measured value for jams (0.5 mg per tbsp), plus 1 mg for the vinegar (OHF).",
+      "Nutrition: an estimate from the ingredients with known weights."
+    ],
     "source": "Plant Power Couple (adapted: oil-free, low oxalate, no TVP)",
     "sourceUrl": "https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/",
     "dateAdded": "2026-12-19"

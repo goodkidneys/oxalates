@@ -391,6 +391,10 @@ details.fold > summary { min-height: 28px; }
 details.fold > summary > span { display: inline-block; vertical-align: top; }
 details.fold > summary .sub { display: block; font-weight: 400; font-size: 0.82rem; color: var(--text-2); }
 details.fold .body p + p { margin-top: 0.5rem; }
+.note-list { list-style: disc; padding-left: 1.2rem; }
+.note-list li { padding: 0.25rem 0; line-height: 1.5; }
+.note-list li::marker { color: var(--accent); }
+.note-list strong { font-weight: 650; }
 .steps.collapsed li:nth-child(n + 5) { display: none; }
 .steps.collapsed li:nth-child(4) { border-bottom: 0; }
 

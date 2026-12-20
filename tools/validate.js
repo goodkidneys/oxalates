@@ -82,6 +82,9 @@ for (const r of RECIPES_DB) {
   if (typeof r.oxalatePerServing === 'number' && Math.abs(r.oxalatePerServing - per) > 0.6) warn(`${tag}: oxalatePerServing ${r.oxalatePerServing} != ${per.toFixed(1)}`);
   const expected = per <= 10 ? 'LOW' : per <= 25 ? 'MODERATE' : per <= 50 ? 'HIGH' : 'VERY HIGH';
   if (r.riskLevel && r.riskLevel !== expected) warn(`${tag}: riskLevel ${r.riskLevel} but ${per.toFixed(1)} mg/serving suggests ${expected}`);
+  const strList = (x) => Array.isArray(x) && x.every((n) => typeof n === 'string' && n.trim());
+  if (r.notes != null && !strList(r.notes)) err(`${tag}: notes must be an array of non-empty strings`);
+  if (r.oxalateNotes != null && typeof r.oxalateNotes !== 'string' && !strList(r.oxalateNotes)) err(`${tag}: oxalateNotes must be a string or an array of non-empty strings`);
   if (r.nutrition) for (const k of ['calories', 'protein', 'fat', 'carbs', 'fiber', 'calcium']) if (typeof r.nutrition[k] !== 'number') warn(`${tag}: nutrition.${k} missing`);
 }
 if (RECIPES_META.count !== RECIPES_DB.length) warn(`RECIPES_META.count (${RECIPES_META.count}) != ${RECIPES_DB.length}`);

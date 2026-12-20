@@ -77,7 +77,8 @@ ingredient find the best `foods.js` entry (or Harvard row), convert the amount t
 listed serving or to grams via `servingGrams`, and compute `oxalateMg = factor × oxalateNum`. Compute
 nutrition per serving from `nutrition` × grams/100 when weights are known; otherwise mark
 `nutritionSource: "estimated"`. Write honest `oxalateNotes` naming the dominant ingredient and the
-calcium pairing. Set `oxalateSource` to `FOODS_DB`, `HARVARD`, `manual` or `estimated` per ingredient.
+calcium pairing, as an array of short bullets. Put options, swaps and things to know first in `notes`, also
+an array of short bullets (see `RECIPE_TEMPLATE.md`). Both render through `noteList` in `app.js`. Set `oxalateSource` to `FOODS_DB`, `HARVARD`, `manual` or `estimated` per ingredient.
 
 **Add or correct a food:** add to `FOODS_DB` with all fields (use `null`/`[]` where unknown), cite the
 source, add aliases, nutrition and `servingGrams` if you can. Log the change in `changelog.js`.

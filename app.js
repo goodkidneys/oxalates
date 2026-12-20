@@ -502,6 +502,10 @@
       <div class="recipe-grid mt-s">${list.map((r) => recipeCard(r)).join('') || '<div class="empty">No recipes match. Build one in the recipe builder.</div>'}</div>`;
     $('#tagSel').addEventListener('change', (e) => { location.hash = mk('tag', e.target.value); });
   }
+  // Notes are short bullets. A field may be an array of strings or one string with a note per line.
+  const noteLines = (x) => (Array.isArray(x) ? x : String(x == null ? '' : x).split('\n')).map((n) => String(n).trim()).filter(Boolean);
+  const noteItem = (n) => { const m = /^([^:.!?]{2,32}): ([\s\S]+)$/.exec(n); return m && m[1].trim().split(/\s+/).length <= 4 ? `<strong>${esc(m[1])}:</strong> ${esc(m[2])}` : esc(n); };
+  const noteList = (x) => `<ul class="note-list">${noteLines(x).map((n) => `<li>${noteItem(n)}</li>`).join('')}</ul>`;
   function renderRecipe(id) {
     const r = recipeById.get(id); const v = $('#view-detail');
     if (!r) { v.innerHTML = `${backBtn()}<div class="empty">Recipe not found.</div>`; return; }
@@ -532,10 +536,11 @@
     }).join('')}</ul>
       <div class="mt"><div class="tiny muted">Oxalate contribution by ingredient</div><div class="oxbar">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 0 ? `<div style="width:${pct}%;background:${colors[k % colors.length]}" title="${esc(i.name)} ${fmt(pct, 0)}%"></div>` : ''; }).join('')}</div>
       <div class="legend">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 2 ? `<span><i style="background:${colors[k % colors.length]}"></i>${esc(i.name)} (${fmt(pct, 0)}%)</span>` : ''; }).join('')}</div></div></div>`;
-    if ((r.notes || []).length) html += `<details class="fold"><summary><span>Before you start<span class="sub">${r.notes.length} note${r.notes.length === 1 ? '' : 's'} to read first</span></span></summary><div class="body">${r.notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div></details>`;
+    const notes = noteLines(r.notes); const oxNotes = noteLines(r.oxalateNotes);
+    if (notes.length) html += `<details class="fold" open><summary><span>Notes<span class="sub">${notes.length} note${notes.length === 1 ? '' : 's'}: options, swaps, and things to know first</span></span></summary><div class="body">${noteList(notes)}</div></details>`;
     if (steps.length) html += `<div class="section"><h3>Instructions <span class="muted small">${steps.length} steps</span></h3><ol class="steps${fold ? ' collapsed' : ''}">${steps.map((s, k) => `<li><span class="num">${k + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>${fold ? `<button class="btn block mt-s" type="button" data-steps-all>Show all ${steps.length} steps</button>` : ''}</div>`;
     if (r.nutrition) html += `<div class="section"><h3>Nutrition per serving <span class="muted small">${r.nutritionSource === 'computed' ? '(computed from ingredient weights; USDA values, approximate)' : r.nutritionSource === 'manual' ? '(entered manually)' : '(estimated)'}</span></h3>${nutriGrid(r.nutrition)}</div>`;
-    if (r.oxalateNotes) html += `<details class="fold"><summary><span>Oxalate notes<span class="sub">Where the oxalate total comes from</span></span></summary><div class="body"><p>${esc(r.oxalateNotes)}</p></div></details>`;
+    if (oxNotes.length) html += `<details class="fold"><summary><span>Oxalate notes<span class="sub">Where the oxalate total comes from</span></span></summary><div class="body">${noteList(oxNotes)}</div></details>`;
     if (r.dateAdded) html += `<p class="note mt-s">Added ${esc(r.dateAdded)}</p>`;
     v.innerHTML = html;
   }
@@ -543,14 +548,14 @@
   // ------------------------------------------------------------------ recipe builder
   const DRAFT_KEY = 'oxg.builder.draft';
   const blankIngredient = () => ({ text: '', qty: 1, unit: 'serving', foodId: null, harvardId: null, manualMg: null });
-  const blankRecipe = () => ({ name: '', servings: 4, prepTime: '', cookTime: '', tags: '', source: 'original', sourceUrl: '', ingredients: [blankIngredient()], instructions: '', oxalateNotes: '', nutritionOverride: null });
+  const blankRecipe = () => ({ name: '', servings: 4, prepTime: '', cookTime: '', tags: '', source: 'original', sourceUrl: '', ingredients: [blankIngredient()], instructions: '', notes: '', oxalateNotes: '', nutritionOverride: null });
   let B = null; let builderInited = false; let activePicker = null; let builderStep = 0;
   const STEP_NAMES = ['Details', 'Ingredients', 'Method', 'Save'];
 
   function recipeToBuilder(r) {
     return { name: r.name + ' (copy)', servings: r.servings, prepTime: r.prepTime || '', cookTime: r.cookTime || '', tags: (r.tags || []).join(', '), source: r.source || 'original', sourceUrl: r.sourceUrl || '',
       ingredients: (r.ingredients || []).map((i) => ({ text: i.name, qty: i.qty != null ? i.qty : 1, unit: i.unit || (i.foodId || i.harvardId ? 'serving' : 'serving'), foodId: i.foodId || null, harvardId: i.harvardId || null, manualMg: i.qty == null ? (Number(i.oxalateMg) || 0) : null, amount: i.amount })),
-      instructions: (r.instructions || []).join('\n'), oxalateNotes: r.oxalateNotes || '', nutritionOverride: r.nutritionSource === 'computed' ? null : r.nutrition || null };
+      instructions: (r.instructions || []).join('\n'), notes: noteLines(r.notes).join('\n'), oxalateNotes: noteLines(r.oxalateNotes).join('\n'), nutritionOverride: r.nutritionSource === 'computed' ? null : r.nutrition || null };
   }
   function computeBuilder() {
     const rows = B.ingredients.map((ing) => ({ ing, calc: ingredientCalc(ing) }));
@@ -578,9 +583,10 @@
         oxalateMg: Math.round((calc.mg || 0) * 10) / 10, oxalateSource: calc.source,
       })),
       instructions: B.instructions.split('\n').map((s) => s.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean),
+      ...(noteLines(B.notes).length ? { notes: noteLines(B.notes) } : {}),
       nutrition, nutritionSource: B.nutritionOverride ? 'manual' : c.nutCount ? (c.nutMissing.length ? 'computed-partial' : 'computed') : 'estimated',
       totalOxalateMg: Math.round(c.total * 10) / 10, oxalatePerServing: Math.round(c.per * 10) / 10, riskLevel: c.risk,
-      oxalateNotes: B.oxalateNotes.trim(), source: B.source.trim() || 'original', sourceUrl: B.sourceUrl.trim() || null, dateAdded: today(),
+      oxalateNotes: noteLines(B.oxalateNotes), source: B.source.trim() || 'original', sourceUrl: B.sourceUrl.trim() || null, dateAdded: today(),
     };
   }
   function renderBuilder(arg) {
@@ -625,7 +631,8 @@
           <div class="b-panel" data-panel="2">
             <div class="card">
               <div class="field"><label for="b-instr">Instructions (one step per line)</label><textarea id="b-instr" data-f="instructions" placeholder="Heat oil in a large pot…"></textarea></div>
-              <div class="field mt"><label for="b-notes">Oxalate notes</label><textarea id="b-notes" data-f="oxalateNotes" style="min-height:70px" placeholder="Which ingredient has the most oxalate, and where the calcium comes from…"></textarea></div>
+              <div class="field mt"><label for="b-rnotes">Notes (one per line)</label><textarea id="b-rnotes" data-f="notes" style="min-height:70px" placeholder="Options, swaps, and things to know first. Start a line with a short label, like “To try: …”"></textarea></div>
+              <div class="field mt"><label for="b-notes">Oxalate notes (one per line)</label><textarea id="b-notes" data-f="oxalateNotes" style="min-height:70px" placeholder="Largest source: …&#10;Calcium: …"></textarea></div>
             </div>
           </div>
           <div class="b-panel" data-panel="3">
@@ -706,7 +713,7 @@
   }
   function saveDraft() { const d = Object.assign({}, B); delete d._loadedFrom; lsSet(DRAFT_KEY, d); }
   function paintBuilder() {
-    for (const f of ['name', 'servings', 'prepTime', 'cookTime', 'tags', 'source', 'sourceUrl', 'instructions', 'oxalateNotes']) { const el = $(`[data-f="${f}"]`, $('#view-builder')); if (el) el.value = B[f] == null ? '' : B[f]; }
+    for (const f of ['name', 'servings', 'prepTime', 'cookTime', 'tags', 'source', 'sourceUrl', 'instructions', 'notes', 'oxalateNotes']) { const el = $(`[data-f="${f}"]`, $('#view-builder')); if (el) el.value = B[f] == null ? '' : B[f]; }
     paintIngredients(); paintTotals(); paintGh();
   }
   function paintIngredients() {
