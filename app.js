@@ -58,7 +58,7 @@
   const mgSpan = (mg, risk) => `<span class="mg ${riskClass(risk || foodRisk(+mg))}">${esc(mgText(mg))}</span>`;
   const riskWord = (risk) => ({ LOW: 'Low', MODERATE: 'Moderate', HIGH: 'High', 'VERY HIGH': 'Very high' }[riskLabel(risk)]);
   const icon = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
-  const ICON = { plus: icon('M12 5v14M5 12h14'), x: icon('M6 6l12 12M18 6L6 18') };
+  const ICON = { plus: icon('M12 5v14M5 12h14'), x: icon('M6 6l12 12M18 6L6 18'), search: icon('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5'), book: icon('M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 9h8M8 13h5'), filter: icon('M4 6h16M7 12h10M10 18h4') };
   function flags(f) {
     let s = '';
     if (f.starred) s += ' <span title="Classification changed with newer data" style="color:var(--mod-fg)">★</span>';
@@ -255,6 +255,7 @@
     for (const v of VIEWS) $('#view-' + v).classList.toggle('active', v === name);
     $$('.main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
     $$('.tabbar a').forEach((a) => { const on = a.dataset.tab === TAB_FOR[navKey]; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('main.container').classList.toggle('wide', name === 'recipes' || (name === 'home' && !$('#homeDash').hidden));
     document.title = 'Oxalate Guide';
   }
   function parseHash() {
@@ -274,7 +275,9 @@
     const arg = parts.slice(1).join('/');
     const input = $('#searchInput');
     if (head !== 'search') { input.value = ''; $('#searchWrap').classList.remove('has-value'); }
+    const prev = current.name;
     current = { name: head, path };
+    document.documentElement.classList.remove('rx-lock');
     try {
       if (head === '') renderHome(null), show('home', 'home');
       else if (head === 'list') renderHome(arg), show('home', 'home');
@@ -283,7 +286,7 @@
       else if (head === 'search') { input.value = arg; $('#searchWrap').classList.toggle('has-value', !!arg); renderSearch(arg); show('search', null); }
       else if (head === 'food') renderFood(arg), show('detail', 'foods');
       else if (head === 'harvard') renderHarvard(arg), show('detail', 'foods');
-      else if (head === 'recipes') renderRecipes(params), show('recipes', 'recipes');
+      else if (head === 'recipes') renderRecipes(params, prev), show('recipes', 'recipes');
       else if (head === 'recipe') renderRecipe(arg), show('detail', 'recipes');
       else if (head === 'builder') renderBuilder(arg), show('builder', 'builder');
       else if (head === 'guide') show('guide', 'guide');
@@ -298,43 +301,93 @@
 
   // ------------------------------------------------------------------ home
   const QUICK = ['arugula', 'kale', 'bok-choy', 'broccoli', 'romaine-lettuce', 'cabbage', 'lentils-boiled', 'black-beans-boiled', 'chickpeas', 'black-eyed-peas', 'soft-tofu-calcium-set', 'green-peas-frozen-cooked', 'pistachios', 'walnuts', 'pumpkin-seeds', 'flaxseeds', 'sunflower-seeds-dried', 'white-rice-long-grain', 'oats-oatmeal', 'barley-cooked-pearled', 'raspberries', 'strawberries', 'pomegranate', 'apples', 'coffee-brewed', 'fortified-oat-milk', 'fortified-oj', 'mushrooms-any-variety', 'cauliflower', 'winter-squash', 'rice-noodles', 'coconut-dried', 'lemon-water'];
-  const HOME_TILES = [
-    ['safest', 'Safest everyday foods', 'Low-oxalate staples'],
-    ['calcium', 'Top calcium sources', 'Sorted by absorbable calcium'],
-    ['limit', 'Foods to limit', 'The highest-oxalate foods'],
-    ['pillars', 'The five pillars', 'Guide to stone prevention'],
-    ['changed', 'Changed with new data', 'Values that moved'],
-    ['cats', 'Browse by category', 'All food categories'],
-  ];
-  function fillHomeLists() {
-    const qs = $('#quickStart'); if (qs.dataset.done) return;
-    qs.innerHTML = QUICK.map((id) => foodById.get(id)).filter(Boolean).map((f) => link(`#/food/${f.id}`, 'quick-card', `<div><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.serving)}</div></div>${mgSpan(f.oxalateMg, f.riskLevel)}`)).join('');
+  // The three home lists. The full list views (#/list/safest, #/list/calcium, #/list/limit) and the home previews both read from here.
+  let HOME_LISTS = null;
+  function homeLists() {
+    if (HOME_LISTS) return HOME_LISTS;
+    const safest = QUICK.map((id) => foodById.get(id)).filter(Boolean);
     const ca = FOODS.filter((f) => f.calciumInfo && f.calciumInfo.absorbableCa).map((f) => ({ f, abs: parseFloat(String(f.calciumInfo.absorbableCa).replace(/[^0-9.]/g, '')) || 0 })).filter((x) => x.abs > 0 && riskLabel(x.f.riskLevel) === 'LOW').sort((a, b) => b.abs - a.abs);
     const extraCa = [{ id: 'soft-tofu-calcium-set', name: 'Calcium-set tofu', serving: '½ cup', totalCa: '253–683', abs: '~30%', usable: '78–212', ox: '10.6 mg oxalate' }, { id: 'fortified-oj', name: 'Fortified orange juice', serving: '1 cup', totalCa: '~350', abs: '~37%', usable: '~130', ox: '1.5 mg oxalate + citrate' }];
-    $('#calciumGrid').innerHTML = extraCa.map((c) => link(`#/food/${c.id}`, 'ca-card', `<div class="name">${esc(c.name)}</div><div class="stats"><span><b>${c.totalCa} mg</b> Ca</span><span><b>${c.abs}</b> absorbed</span><span>${c.usable} mg usable</span></div><div class="ox">${esc(c.serving)} · ${c.ox}</div>`)).join('') +
-      ca.map(({ f }) => { const c = f.calciumInfo; return link(`#/food/${f.id}`, 'ca-card', `<div class="name">${esc(f.name)}</div><div class="stats"><span><b>${esc(c.totalCa)} mg</b> Ca</span><span><b>${esc(c.absorption)}</b> absorbed</span><span>${esc(c.absorbableCa)} mg usable</span></div><div class="ox">${esc(c.serving)} · ${esc(f.oxalateMg)} mg oxalate</div>`); }).join('');
-    $('#avoidList').innerHTML = FOODS.slice().sort((a, b) => b.oxalateNum - a.oxalateNum).slice(0, 10).map((f) => foodRow(f)).join('');
-    $('#homeCats').innerHTML = CATEGORIES.map((c) => `<a class="chip" href="#/foods?cat=${encodeURIComponent(c)}">${esc(c)} <span class="muted">${FOODS.filter((f) => f.category === c).length}</span></a>`).join('');
+    const calcium = extraCa.concat(ca.map(({ f }) => { const c = f.calciumInfo; return { id: f.id, name: f.name, serving: c.serving, totalCa: c.totalCa, abs: c.absorption, usable: c.absorbableCa, ox: `${f.oxalateMg} mg oxalate` }; }));
+    const limit = FOODS.slice().sort((a, b) => b.oxalateNum - a.oxalateNum).slice(0, 10);
+    HOME_LISTS = { safest, calcium, limit };
+    return HOME_LISTS;
+  }
+  const catCount = (c) => FOODS.filter((f) => f.category === c).length;
+  function fillHomeLists() {
+    const qs = $('#quickStart'); if (qs.dataset.done) return;
+    const L = homeLists();
+    qs.innerHTML = L.safest.map((f) => link(`#/food/${f.id}`, 'quick-card', `<div><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.serving)}</div></div>${mgSpan(f.oxalateMg, f.riskLevel)}`)).join('');
+    $('#calciumGrid').innerHTML = L.calcium.map((c) => link(`#/food/${c.id}`, 'ca-card', `<div class="name">${esc(c.name)}</div><div class="stats"><span><b>${esc(c.totalCa)} mg</b> Ca</span><span><b>${esc(c.abs)}</b> absorbed</span><span>${esc(c.usable)} mg usable</span></div><div class="ox">${esc(c.serving)} · ${esc(c.ox)}</div>`)).join('');
+    $('#avoidList').innerHTML = L.limit.map((f) => foodRow(f)).join('');
+    $('#homeCats').innerHTML = CATEGORIES.map((c) => `<a class="chip" href="#/foods?cat=${encodeURIComponent(c)}">${esc(c)} <span class="muted">${catCount(c)}</span></a>`).join('');
     $('#changedList').innerHTML = FOODS.filter((f) => f.starred).sort((a, b) => a.name.localeCompare(b.name)).map((f) => foodRow(f)).join('');
     qs.dataset.done = '1';
   }
+  // Pillar text and the "changed" description are written once, in index.html (#/list/pillars, #/list/changed). Home reads them from there.
+  function pillarItems() {
+    return $$('#view-home .home-sec[data-sec="pillars"] ol li').map((li) => {
+      const b = li.querySelector('b'); const title = b ? b.textContent.replace(/:\s*$/, '') : '';
+      const rest = (b ? li.textContent.slice(b.textContent.length) : li.textContent).trim();
+      return { title, detail: rest.charAt(0).toUpperCase() + rest.slice(1) };
+    });
+  }
+  const homeTargetLine = (m) => { const t = I.targets[m.k]; return Array.isArray(t) ? `Aim for ${fmtN(t[0])} to ${fmtN(t[1])} ${m.unit}` : `Stay under ${fmtN(t)} ${m.unit}`; };
   function paintHomeDash() {
     ensureIntake(); const day = I.days[todayIso()] || {};
     const nice = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     const latest = RECIPES.slice().sort((a, b) => (b.dateAdded || '').localeCompare(a.dateAdded || '') || a.name.localeCompare(b.name)).slice(0, 3);
+    const L = homeLists();
+    const task = (href, ic, title, sub) => `<a class="task-card" href="${href}">${ic}<span class="t">${title}</span><span class="s">${sub}</span></a>`;
+    const pv = (id, name, sub, val, cls) => `<a class="pv-row" href="#/food/${esc(id)}"><span class="grow"><span class="name">${esc(name)}</span><span class="sub">${esc(sub)}</span></span><span class="pv-val ${cls}">${esc(val)}</span></a>`;
+    const listCard = (sec, title, desc, rows, n, noun) => `<section class="card list-card" aria-labelledby="hl-${sec}"><h3 id="hl-${sec}">${title}</h3><p class="desc">${desc}</p>${rows}<a class="pv-more" href="#/list/${sec}">See all ${n} ${noun}</a></section>`;
+    const changedDesc = ($('#view-home .home-sec[data-sec="changed"] .subtitle') || {}).textContent || '';
     $('#homeDash').innerHTML = `
-      <div class="dash">
-        <div class="card today-card">
-          <div class="row"><h2 class="grow">Today</h2><span class="small muted">${esc(nice)}</span></div>
-          <div class="meters">${METRICS.map((m) => meterTile(m, day[m.k])).join('')}</div>
+      <div class="home-top">
+        <section class="home-intro">
+          <div>
+            <h1>Vegan oxalate reference</h1>
+            <p class="lead">Look up the oxalate in a food, find low-oxalate recipes, and build your own recipes with oxalate and nutrition totals.</p>
+          </div>
+          <div class="task-cards">
+            ${task('#/foods', ICON.search, 'Look up a food', `${FOODS.length} foods, plus ${HARV.length} items from the Harvard table`)}
+            ${task('#/recipes', ICON.book, 'Find a recipe', `${RECIPES.length} recipes, each with oxalate per serving`)}
+            ${task('#/builder', ICON.plus, 'Build a recipe', 'Add ingredients and get oxalate and nutrition totals')}
+          </div>
+          <p class="src-note">Values come from the Harvard T.H. Chan 2023 oxalate table and the OHF list. <a href="#/sources">Sources and updates</a></p>
+        </section>
+        <section class="card today-card" aria-labelledby="todayH">
+          <div class="home-h"><h2 id="todayH">Today</h2><span class="date">${esc(nice)}</span></div>
+          ${dayEmpty(day) ? '<p class="today-empty">Nothing logged yet today.</p>' : ''}
+          <div class="meters">${METRICS.map((m) => meterTile(m, day[m.k], homeTargetLine(m))).join('')}</div>
           <a class="btn primary block" href="#/intake">${ICON.plus}Log food or drink</a>
+        </section>
+      </div>
+
+      <section class="home-block" aria-labelledby="listsH">
+        <h2 id="listsH">Start with these lists</h2>
+        <div class="list-cards">
+          ${listCard('safest', 'Safest everyday foods', 'Low-oxalate staples for every day. Most are under 10 mg per serving.', L.safest.slice(0, 4).map((f) => pv(f.id, f.name, f.serving, mgText(f.oxalateMg), 'low')).join(''), L.safest.length, 'foods')}
+          ${listCard('calcium', 'Top vegan calcium sources', 'Sorted by absorbable calcium per serving.', L.calcium.slice(0, 4).map((c) => pv(c.id, c.name, `${c.serving} · ${c.ox}`, `${c.usable} mg usable`, 'ca')).join(''), L.calcium.length, 'sources')}
+          ${listCard('limit', 'Foods to avoid or strictly limit', 'The highest-oxalate foods in the curated list.', L.limit.slice(0, 4).map((f) => pv(f.id, f.name, f.serving, mgText(f.oxalateMg), 'vhigh')).join(''), L.limit.length, 'foods')}
         </div>
-        <div class="dash-side">
-          <h2>Browse</h2>
-          <div class="tiles">${HOME_TILES.map(([id, t, sub]) => `<a class="tile" href="#/list/${id}"><span class="name">${esc(t)}</span><span class="sub">${esc(sub)}</span></a>`).join('')}</div>
-          <div class="row dash-h"><h2 class="grow">New recipes</h2><a class="small" href="#/recipes">All recipes</a></div>
+      </section>
+
+      <section class="card pillar-card" aria-labelledby="pillarsH">
+        <div class="home-h"><h2 id="pillarsH">Five pillars of stone prevention, ranked by evidence</h2><a class="more" href="#/guide">Read the full guide</a></div>
+        <ol class="pillar-grid">${pillarItems().map((p, i) => `<li><span class="n" aria-hidden="true">${i + 1}</span><span class="t">${esc(p.title)}</span><span class="d">${esc(p.detail)}</span></li>`).join('')}</ol>
+      </section>
+
+      <div class="home-bottom">
+        <section class="home-col" aria-labelledby="newRecH">
+          <div class="home-h"><h2 id="newRecH">New recipes</h2><a class="more" href="#/recipes">All ${RECIPES.length} recipes</a></div>
           <div class="food-list">${latest.map(recipeRow).join('')}</div>
-        </div>
+        </section>
+        <section class="home-col" aria-labelledby="catsH">
+          <h2 id="catsH">Browse foods by category</h2>
+          <div class="cat-chips">${CATEGORIES.map((c) => `<a class="cat-chip" href="#/foods?cat=${encodeURIComponent(c)}">${esc(c)} <span class="n">${catCount(c)}</span></a>`).join('')}</div>
+          <a class="changed-link" href="#/list/changed"><span class="name">Values that changed with new data</span><span class="sub">${esc(changedDesc)}</span></a>
+        </section>
       </div>`;
   }
   function renderHome(sec) {
@@ -483,24 +536,172 @@
   }
 
   // ------------------------------------------------------------------ recipes
-  function renderRecipes(params) {
-    const tag = params.tag || ''; const risk = params.risk || 'all';
-    const tags = uniq(RECIPES.flatMap((r) => r.tags || [])).sort();
-    let list = RECIPES.slice();
-    if (tag) list = list.filter((r) => (r.tags || []).includes(tag));
-    if (risk !== 'all') list = list.filter((r) => riskLabel(r.riskLevel || recipeRisk(recipeOx(r).per)) === risk);
-    list.sort((a, b) => (b.dateAdded || '').localeCompare(a.dateAdded || '') || a.name.localeCompare(b.name));
-    const mk = (k, v) => { const p = Object.assign({}, params); if (v) p[k] = v; else delete p[k]; const qs = Object.entries(p).map(([a, b]) => `${encodeURIComponent(a)}=${encodeURIComponent(b)}`).join('&'); return '#/recipes' + (qs ? '?' + qs : ''); };
-    $('#view-recipes').innerHTML = `
-      <div class="row"><h1 class="grow">Recipes</h1><a class="btn primary" href="#/builder">${ICON.plus}New recipe</a></div>
-      <p class="subtitle">${list.length === RECIPES.length ? `${RECIPES.length} recipes` : `${list.length} of ${RECIPES.length} recipes`}. Search finds recipes by ingredient.</p>
-      <div class="filter-bar">
-        <label class="sr-only" for="tagSel">Tag</label>
-        <select id="tagSel" class="sel"><option value="">All tags</option>${tags.map((t) => `<option value="${esc(t)}"${tag === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+  // Presentation config for the recipe index. Nothing here is stored in data/recipes.js.
+  // Tag to filter group. A tag that is not listed lands in "Other", so a new tag is never hidden.
+  const TAG_GROUP = {
+    appetizer: 'dish', bowl: 'dish', dessert: 'dish', dip: 'dish', snack: 'dish', soup: 'dish',
+    'high-calcium': 'diet', 'high-protein': 'diet', 'nut-free': 'diet', 'oil-free': 'diet',
+    basics: 'method', cultured: 'method', 'from-scratch': 'method', 'slow-cooker': 'method', 'tofu-making': 'method',
+    holiday: 'occasion', 'meal-prep': 'occasion', quick: 'occasion',
+  };
+  const RX_GROUPS = [['risk', 'Oxalate per serving'], ['dish', 'Dish type'], ['diet', 'Nutrition and diet'], ['time', 'Time'], ['method', 'Method'], ['occasion', 'Occasion and planning'], ['other', 'Other']];
+  const RX_TIME = [['quick', 'Cook 30 min or less'], ['noprep', 'No advance prep']];
+  const RX_SORTS = [['ox', 'Lowest oxalate'], ['calcium', 'Highest calcium'], ['protein', 'Highest protein'], ['kcal', 'Fewest calories'], ['new', 'Newest'], ['az', 'A to Z']];
+  const RX_RISKS = ['LOW', 'MODERATE', 'HIGH', 'VERY HIGH'];
+  // "from-scratch" -> "From scratch"; "-free" tags keep the hyphen ("Nut-free").
+  const tagLabel = (t) => { const x = /-free$/.test(t) ? t : String(t).replace(/-/g, ' '); return x.charAt(0).toUpperCase() + x.slice(1); };
+  // First duration in a time string, in minutes: "45 min + 15 min press" -> 45, "1 hr" -> 60.
+  const firstMinutes = (str) => { const m = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i.exec(String(str || '')); return m ? (/^h/i.test(m[2]) ? +m[1] * 60 : +m[1]) : null; };
+  const numOrNull = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
+  // Derived per-recipe values, computed once at load.
+  const RX_META = new Map(RECIPES.map((r) => {
+    const ox = recipeOx(r); const n = r.nutrition || {}; const cook = firstMinutes(r.cookTime);
+    return [r.id, { per: ox.per, risk: riskLabel(r.riskLevel || recipeRisk(ox.per)), quick: cook != null && cook <= 30, noprep: !/hour|plus/i.test(String(r.prepTime || '')), calcium: numOrNull(n.calcium), protein: numOrNull(n.protein), kcal: numOrNull(n.calories != null ? n.calories : n.kcal) }];
+  }));
+  const RX_TAGS = uniq(RECIPES.flatMap((r) => r.tags || [])).sort();
+  const rxEmpty = () => ({ risk: new Set(), tags: new Set(), time: new Set(), sort: 'ox' });
+  let RX = rxEmpty();
+  function rxFromParams(p) {
+    const st = rxEmpty(); const list = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+    for (const r of list(p.risk)) { const R = r.toUpperCase(); if (RX_RISKS.includes(R)) st.risk.add(R); }
+    for (const t of list(p.tags).concat(list(p.tag))) if (RX_TAGS.includes(t)) st.tags.add(t); // "tag" is the older single-tag link format
+    for (const t of list(p.time)) if (RX_TIME.some(([k]) => k === t)) st.time.add(t);
+    if (RX_SORTS.some(([k]) => k === p.sort)) st.sort = p.sort;
+    return st;
+  }
+  const rxActive = (st) => st.risk.size + st.tags.size + st.time.size;
+  function rxHash(st) {
+    const enc = (set) => Array.from(set).map(encodeURIComponent).join(',');
+    const q = []; if (st.risk.size) q.push('risk=' + enc(st.risk)); if (st.tags.size) q.push('tags=' + enc(st.tags)); if (st.time.size) q.push('time=' + enc(st.time)); if (st.sort !== 'ox') q.push('sort=' + st.sort);
+    return '#/recipes' + (q.length ? '?' + q.join('&') : '');
+  }
+  // Oxalate levels combine with OR. Every tag and time option must match (AND). The two sets combine with AND.
+  function rxPass(r, st) {
+    const m = RX_META.get(r.id);
+    if (st.risk.size && !st.risk.has(m.risk)) return false;
+    for (const t of st.tags) if (!(r.tags || []).includes(t)) return false;
+    for (const t of st.time) if (!m[t]) return false;
+    return true;
+  }
+  // Count beside an option: the size of the list if that option were on, given the other filters. An oxalate level is counted as if it were the only level on.
+  function rxCount(kind, key) {
+    const st = { risk: kind === 'risk' ? new Set([key]) : RX.risk, tags: kind === 'tags' ? new Set(RX.tags).add(key) : RX.tags, time: kind === 'time' ? new Set(RX.time).add(key) : RX.time };
+    return RECIPES.filter((r) => rxPass(r, st)).length;
+  }
+  function rxOptions() {
+    const risks = RX_RISKS.filter((r) => r !== 'VERY HIGH' || RECIPES.some((x) => RX_META.get(x.id).risk === r));
+    const byGroup = { risk: risks.map((r) => ({ kind: 'risk', key: r, label: riskWord(r) })), time: RX_TIME.map(([k, l]) => ({ kind: 'time', key: k, label: l })) };
+    for (const t of RX_TAGS) { const gid = TAG_GROUP[t] || 'other'; (byGroup[gid] = byGroup[gid] || []).push({ kind: 'tags', key: t, label: tagLabel(t) }); }
+    return RX_GROUPS.map(([id, title]) => ({ id, title, options: byGroup[id] || [] })).filter((gr) => gr.options.length);
+  }
+  const rxChipLabel = (o) => (o.kind === 'risk' ? `${o.label} oxalate` : o.label);
+  const RX_SORTERS = {
+    ox: (a, b) => a.m.per - b.m.per,
+    calcium: (a, b) => (b.m.calcium == null ? -1 : b.m.calcium) - (a.m.calcium == null ? -1 : a.m.calcium),
+    protein: (a, b) => (b.m.protein == null ? -1 : b.m.protein) - (a.m.protein == null ? -1 : a.m.protein),
+    kcal: (a, b) => (a.m.kcal == null ? Infinity : a.m.kcal) - (b.m.kcal == null ? Infinity : b.m.kcal),
+    new: (a, b) => (b.r.dateAdded || '').localeCompare(a.r.dateAdded || ''),
+    az: () => 0,
+  };
+  function rxResults() {
+    return RECIPES.filter((r) => rxPass(r, RX)).map((r) => ({ r, m: RX_META.get(r.id) })).sort((a, b) => RX_SORTERS[RX.sort](a, b) || a.r.name.localeCompare(b.r.name)).map((x) => x.r);
+  }
+  function rxCard(r) {
+    const m = RX_META.get(r.id); const cls = riskClass(m.risk);
+    const stat = (l, v, u) => `<div><dt>${l}</dt><dd>${v == null ? '–' : esc(fmt(v)) + (u ? ' ' + u : '')}</dd></div>`;
+    const line1 = [`${esc(r.servings)} serving${+r.servings === 1 ? '' : 's'}`, r.cookTime ? `Cook ${esc(r.cookTime)}` : ''].filter(Boolean).join(' · ');
+    return `<article class="panel rx-card">
+      <h3><a href="#/recipe/${esc(r.id)}">${esc(r.name)}</a></h3>
+      <div class="rx-ox"><div class="rx-ox-row"><span class="mg rx-mg ${cls}">${fmt(m.per)} mg</span>${badge(m.risk)}</div><span class="cap">oxalate per serving</span></div>
+      <dl class="rx-stats">${stat('Calcium', m.calcium, 'mg')}${stat('Protein', m.protein, 'g')}${stat('Calories', m.kcal, '')}</dl>
+      <div class="rx-meta"><div>${line1}</div>${r.prepTime ? `<div>Prep ${esc(r.prepTime)}</div>` : ''}</div>
+      ${(r.tags || []).length ? `<div class="rx-tags">${r.tags.map((t) => `<button type="button" class="rx-tag" data-rx-tag="${esc(t)}" data-fk="tag:${esc(r.id)}:${esc(t)}" aria-pressed="${RX.tags.has(t)}">${esc(tagLabel(t))}</button>`).join('')}</div>` : ''}
+    </article>`;
+  }
+  function renderRecipes(params, cameFrom) {
+    // The hash query is the source of truth. A bare #/recipes reached from another page brings back this session's filters and sort.
+    if (Object.keys(params).length || cameFrom === 'recipes' || cameFrom == null) RX = rxFromParams(params);
+    else if (rxActive(RX) || RX.sort !== 'ox') history.replaceState(null, '', rxHash(RX));
+    const v = $('#view-recipes');
+    v.innerHTML = `
+      <div class="rx-head">
+        <div><h1>Recipes</h1><p class="subtitle">Pick any mix of filters. Each one narrows the list. To search by ingredient, use the search bar.</p></div>
+        <a class="btn primary" href="#/builder">${ICON.plus}New recipe</a>
       </div>
-      <div class="chips scroll" role="group" aria-label="Risk level">${['all', 'LOW', 'MODERATE', 'HIGH'].map((r) => link(mk('risk', r === 'all' ? '' : r), 'chip' + (risk === r ? ' active' : ''), r === 'all' ? 'All' : riskWord(r))).join('')}</div>
-      <div class="recipe-grid mt-s">${list.map((r) => recipeCard(r)).join('') || '<div class="empty">No recipes match. Build one in the recipe builder.</div>'}</div>`;
-    $('#tagSel').addEventListener('change', (e) => { location.hash = mk('tag', e.target.value); });
+      <div class="rx-layout">
+        <aside class="panel rx-panel" id="rxPanel" aria-label="Recipe filters">
+          <div class="rx-panel-head"><h2 id="rxPanelH">Filters</h2><button type="button" class="link-btn" id="rxClear" data-rx-clear data-fk="clear" hidden>Clear all</button><button type="button" class="rx-close" id="rxClose" aria-label="Close filters">${ICON.x}</button></div>
+          <div class="rx-groups">${rxOptions().map((gr) => `<fieldset class="rx-group"><legend>${esc(gr.title)}</legend>${gr.options.map((o) => `<label class="rx-opt"><input type="checkbox" data-kind="${o.kind}" data-key="${esc(o.key)}"><span class="l">${esc(o.label)}</span><span class="c"><span data-c></span><span class="sr-only"> recipes</span></span></label>`).join('')}</fieldset>`).join('')}</div>
+          <div class="rx-panel-foot"><button type="button" class="btn primary block" id="rxDone"></button></div>
+        </aside>
+        <section class="rx-results" aria-label="Results">
+          <button type="button" class="btn rx-open" id="rxOpen" aria-haspopup="dialog">${ICON.filter}<span id="rxOpenText">Filters</span></button>
+          <div class="rx-bar">
+            <div id="rxCount" aria-live="polite" tabindex="-1"></div>
+            <label class="rx-sort">Sort by <select id="rxSort">${RX_SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+          </div>
+          <div class="rx-chips" id="rxChips" hidden></div>
+          <div class="rx-empty" id="rxEmptyMsg" hidden>No recipes match this mix of filters. Remove a filter above, or <button type="button" class="link-btn inline" data-rx-clear data-fk="clear-empty">clear them all</button>.</div>
+          <div class="rx-grid" id="rxGrid"></div>
+        </section>
+      </div>`;
+    document.documentElement.classList.remove('rx-lock');
+    paintRx();
+    if (!v.dataset.bound) { bindRecipes(v); v.dataset.bound = '1'; }
+  }
+  // Update the panel in place (so focus and scroll stay put) and redraw the count, chips and cards.
+  function paintRx() {
+    const v = $('#view-recipes'); const list = rxResults(); const n = rxActive(RX); const chips = [];
+    const ae = document.activeElement; const fk = ae && v.contains(ae) ? ae.dataset.fk : null;
+    const groups = rxOptions(); const opt = new Map(groups.flatMap((gr) => gr.options).map((o) => [o.kind + ':' + o.key, o]));
+    for (const cb of $$('.rx-opt input', v)) {
+      const kind = cb.dataset.kind; const key = cb.dataset.key; const on = RX[kind].has(key); const c = rxCount(kind, key); const off = c === 0 && !on;
+      cb.checked = on; cb.disabled = off;
+      const lab = cb.closest('.rx-opt'); lab.classList.toggle('on', on); lab.classList.toggle('off', off); $('[data-c]', lab).textContent = c;
+      if (on) chips.push(opt.get(kind + ':' + key));
+    }
+    $('#rxClear').hidden = !n;
+    $('#rxOpenText').textContent = `Filters (${n})`;
+    $('#rxDone').textContent = `Show ${list.length} recipe${list.length === 1 ? '' : 's'}`;
+    $('#rxSort').value = RX.sort;
+    const count = n ? `Showing ${list.length} of ${RECIPES.length} recipes` : `${RECIPES.length} recipes`;
+    if ($('#rxCount').textContent !== count) $('#rxCount').textContent = count;
+    const ch = $('#rxChips'); ch.hidden = !n;
+    ch.innerHTML = chips.map((o) => `<button type="button" class="rx-chip" data-rx-remove="${o.kind}:${esc(o.key)}" data-fk="chip:${o.kind}:${esc(o.key)}" aria-label="Remove filter ${esc(rxChipLabel(o))}">${esc(rxChipLabel(o))}${ICON.x}</button>`).join('');
+    $('#rxEmptyMsg').hidden = list.length > 0;
+    $('#rxGrid').innerHTML = list.map(rxCard).join('');
+    if (fk) { const again = $$('[data-fk]', v).find((el) => el.dataset.fk === fk && !el.closest('[hidden]')); (again || ($('#rxPanel').classList.contains('open') ? $('#rxClose') : $('.rx-chip', v) || $('#rxCount'))).focus({ preventScroll: !!again }); }
+  }
+  function rxCommit() { const h = rxHash(RX); if (location.hash !== h) history.replaceState(null, '', h); paintRx(); }
+  function rxToggle(kind, key) { if (RX[kind].has(key)) RX[kind].delete(key); else RX[kind].add(key); rxCommit(); }
+  const rxPhone = () => window.matchMedia('(max-width: 767px)').matches;
+  function rxSheet(open) {
+    const p = $('#rxPanel'); if (!p || p.classList.contains('open') === open) return;
+    p.classList.toggle('open', open); document.documentElement.classList.toggle('rx-lock', open);
+    if (open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-labelledby', 'rxPanelH'); p.removeAttribute('aria-label'); $('#rxClose').focus(); }
+    else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); p.removeAttribute('aria-labelledby'); p.setAttribute('aria-label', 'Recipe filters'); if (rxPhone()) $('#rxOpen').focus(); }
+  }
+  function bindRecipes(v) {
+    v.addEventListener('change', (e) => {
+      const cb = e.target.closest('.rx-opt input'); if (cb) { rxToggle(cb.dataset.kind, cb.dataset.key); return; }
+      if (e.target.id === 'rxSort') { RX.sort = e.target.value; rxCommit(); }
+    });
+    v.addEventListener('click', (e) => {
+      const tag = e.target.closest('[data-rx-tag]'); if (tag) { rxToggle('tags', tag.dataset.rxTag); return; }
+      const rm = e.target.closest('[data-rx-remove]'); if (rm) { const i = rm.dataset.rxRemove.indexOf(':'); rxToggle(rm.dataset.rxRemove.slice(0, i), rm.dataset.rxRemove.slice(i + 1)); return; }
+      if (e.target.closest('[data-rx-clear]')) { const sort = RX.sort; RX = rxEmpty(); RX.sort = sort; rxCommit(); return; }
+      if (e.target.closest('#rxOpen')) { rxSheet(true); return; }
+      if (e.target.closest('#rxClose') || e.target.closest('#rxDone')) rxSheet(false);
+    });
+    v.addEventListener('keydown', (e) => {
+      const p = $('#rxPanel'); if (!p || !p.classList.contains('open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); rxSheet(false); return; }
+      if (e.key !== 'Tab') return;
+      const f = $$('button, input, select, a[href]', p).filter((el) => !el.disabled && !el.hidden && el.offsetParent !== null); if (!f.length) return;
+      const first = f[0]; const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    window.matchMedia('(max-width: 767px)').addEventListener('change', () => rxSheet(false));
   }
   // Notes are short bullets. A field may be an array of strings or one string with a note per line.
   const noteLines = (x) => (Array.isArray(x) ? x : String(x == null ? '' : x).split('\n')).map((n) => String(n).trim()).filter(Boolean);
@@ -893,7 +1094,7 @@
   function meterPct(k, v) { if (v == null) return 0; const t = I.targets[k]; const goal = Array.isArray(t) ? t[0] : t; return goal ? Math.max(0, Math.min(100, (v / goal) * 100)) : 0; }
   // Bar colour: calcium and fluids fill toward a goal, so the bar stays green. Sodium and oxalate are limits, so the bar warns near and past the limit.
   const barState = (k, v) => (k === 'calcium' || k === 'water' ? 'met' : metricStatus(k, v));
-  function meterTile(m, v) { return `<div class="meter"><div class="l">${m.label}</div><div class="v">${v == null ? '–' : fmtN(v, m.k === 'water' || m.k === 'oxalate' ? 1 : 0)} <span>${m.unit}</span></div><div class="bar st-${barState(m.k, v)}"><i style="width:${meterPct(m.k, v)}%"></i></div><div class="t">Target ${targetText(m.k)}</div></div>`; }
+  function meterTile(m, v, line) { return `<div class="meter"><div class="l">${m.label}</div><div class="v">${v == null ? '–' : fmtN(v, m.k === 'water' || m.k === 'oxalate' ? 1 : 0)} <span>${m.unit}</span></div><div class="bar st-${barState(m.k, v)}"><i style="width:${meterPct(m.k, v)}%"></i></div><div class="t">${line || `Target ${targetText(m.k)}`}</div></div>`; }
   function weekDays(iso) { const d = fromIso(iso); const lead = (d.getDay() + 6) % 7; const out = []; for (let i = 0; i < 7; i++) out.push(isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - lead + i))); return out; }
   const scoreClass = (day) => { const sc = dayScore(day); return sc == null ? 'none' : sc >= 0.99 ? 'met' : sc >= 0.5 ? 'near' : 'off'; };
   const statusText = (iso) => (I.days[iso] && I.days[iso].updated ? 'Saved ' + new Date(I.days[iso].updated).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'Nothing logged yet');
