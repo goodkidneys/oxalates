@@ -1,11 +1,11 @@
 // Recipe database.
 // Add recipes with the in-app Recipe Builder (copy the JSON it produces) or ask Claude Code to add one.
 // Keep the file as `const RECIPES_META = {...}; const RECIPES_DB = [...]` (parsed as JSON by tools).
-// Last updated: 2026-09-25
+// Last updated: 2026-12-19
 
 const RECIPES_META = {
-  "lastUpdated": "2026-09-25",
-  "count": 6
+  "lastUpdated": "2026-12-19",
+  "count": 8
 };
 
 const RECIPES_DB = [
@@ -491,5 +491,198 @@ const RECIPES_DB = [
     "source": "Mary's Test Kitchen (adapted: gypsum replaces GDL)",
     "sourceUrl": "https://www.marystestkitchen.com/how-to-make-silken-tofu-easier-firmer-with-gdl-pour-over-vs-steaming-methods/",
     "dateAdded": "2026-04-03"
+  },
+  {
+    "id": "medium-tofu-pressed-gypsum",
+    "name": "Medium Tofu, Pot-Curdled and Pressed (Gypsum)",
+    "servings": 4,
+    "prepTime": "12 hours (soak)",
+    "cookTime": "45 min + 15 min press",
+    "tags": [
+      "tofu-making",
+      "from-scratch",
+      "high-protein",
+      "high-calcium",
+      "basics"
+    ],
+    "ingredients": [
+      {
+        "name": "Dried soybeans",
+        "amount": "6 oz (170 g), a scant 1 cup",
+        "qty": 170,
+        "unit": "g",
+        "foodId": null,
+        "harvardId": null,
+        "grams": 170,
+        "oxalateMg": 45,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Water (for the soy milk)",
+        "amount": "8 cups (2 L)",
+        "qty": 8,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Food-grade gypsum (calcium sulfate)",
+        "amount": "1½ tsp, packed",
+        "qty": 1.5,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Water (for the coagulant)",
+        "amount": "½ cup (120 ml)",
+        "qty": 0.5,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Or, in place of gypsum: food-grade calcium chloride",
+        "amount": "1¼ tsp",
+        "qty": 1.25,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      }
+    ],
+    "notes": [
+      "This is the classic block method. You curdle hot soy milk in the pot, then press the curds. The texture is even. Makes one block of about 1 lb (450 g).",
+      "Gypsum and calcium sulfate are the same coagulant. Tofu made with it is the tofu sold as calcium-set. Buy food grade, labelled calcium sulfate dihydrate. Plaster of Paris is a different form, so skip it.",
+      "Calcium chloride is a different calcium coagulant. It dissolves fully and acts faster than gypsum, more like nigari, and it can leave a slightly bitter taste. Gypsum is the easier one to control and tastes cleaner. Andrea Nguyen's recipe doesn't cover calcium chloride. The 1¼ tsp amount is from The Book of Tofu, for the milk from 1 cup of soybeans, as quoted by a secondary source. Treat it as a starting point.",
+      "Both coagulants add calcium to the tofu."
+    ],
+    "instructions": [
+      "Soak the soybeans in plenty of water for 8 to 12 hours, until they triple in size. Drain and rinse. Discard the soaking water.",
+      "Blend the beans with 8 cups (2 L) of fresh water until very smooth. Work in batches.",
+      "Strain through a nut milk bag or muslin into a large pot. Squeeze the pulp (okara) until it's dry.",
+      "Bring the milk to a boil over medium-high heat. Stir often and scrape the bottom so it doesn't scorch. Watch for foam. Lower the heat and simmer for 10 minutes. Skim off any foam and skin.",
+      "Turn off the heat and wait 2 to 3 minutes. Stir the gypsum into ½ cup (120 ml) of water. Gypsum settles fast, so stir it again right before each addition.",
+      "Stir the milk back and forth 6 to 8 times. While it's moving, pour in one third of the gypsum mixture. Stir a few more times, then hold the spatula upright in the centre until the milk stops moving. Lift it out.",
+      "Sprinkle another third of the gypsum mixture over the surface. Cover the pot and wait 3 minutes.",
+      "Sprinkle on the last third. Stir only the top layer gently for about 20 seconds. Cover and wait 6 minutes. With calcium chloride, wait 3 minutes.",
+      "Check the pot. You want white curds in pale yellow whey. If the liquid is still milky, stir gently, cover, and wait a few more minutes.",
+      "Line a tofu mold or a small colander with damp muslin and set it over a tray or in the sink. Ladle off as much whey as you can. Then ladle the curds into the mold gently. Fold the cloth over the top and add the lid or a small plate.",
+      "Press. For medium tofu, use 1 lb (450 g) for 15 minutes. For medium-firm, use 1½ to 2 lb (700 to 900 g) for 15 minutes. Halfway through, check that the weight sits evenly.",
+      "Lower the mold into cold water for about 5 minutes to firm up the block. Unwrap it and lift it out.",
+      "Eat it once it's cool. To store, cover with water in an airtight container and refrigerate for up to a week. Change the water every other day."
+    ],
+    "nutrition": {
+      "calories": 86,
+      "protein": 9,
+      "fat": 5.4,
+      "carbs": 2,
+      "fiber": 0.3,
+      "calcium": 300
+    },
+    "nutritionSource": "estimated",
+    "totalOxalateMg": 45,
+    "oxalatePerServing": 11.3,
+    "riskLevel": "MODERATE",
+    "oxalateNotes": "Estimate. Nobody has measured homemade tofu made this way. The 45 mg total is on the same basis as this site's steamed tofu recipes, about 0.27 mg per gram of dried soybeans. As a cross-check, the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 48 mg for a 450 g block. OHF has tofu lower, at 8 mg per ½ cup. Gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut. Nutrition is approximate, from USDA values for regular tofu made with calcium sulfate. Calcium varies with how much gypsum stays in the curd.",
+    "source": "Adapted from Andrea Nguyen (Asian Tofu)",
+    "sourceUrl": "https://www.foodrepublic.com/2018/03/16/homemade-tofu/",
+    "dateAdded": "2026-12-19"
+  },
+  {
+    "id": "medium-tofu-steamed-pressed-gypsum",
+    "name": "Medium Tofu, Steam-Set Then Pressed (Gypsum)",
+    "servings": 4,
+    "prepTime": "12 hours (soak)",
+    "cookTime": "50 min + 20 to 30 min press",
+    "tags": [
+      "tofu-making",
+      "from-scratch",
+      "high-protein",
+      "high-calcium",
+      "basics"
+    ],
+    "ingredients": [
+      {
+        "name": "Dried soybeans",
+        "amount": "1¼ cups (225 g)",
+        "qty": 225,
+        "unit": "g",
+        "foodId": null,
+        "harvardId": null,
+        "grams": 225,
+        "oxalateMg": 60,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Water (for the soy milk)",
+        "amount": "5 cups (1200 ml)",
+        "qty": 5,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Food-grade gypsum (calcium sulfate)",
+        "amount": "1¼ tsp, firmly packed",
+        "qty": 1.25,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      }
+    ],
+    "notes": [
+      "This version starts as the Firm Silken Tofu with Gypsum (Steamed) recipe on this site. You then break up the hot tofu and press it. The block is softer and less even than pot-curdled tofu. Makes roughly 14 oz (400 g). The yield is an estimate.",
+      "This is an experiment that joins two published methods. No source has it as one tested recipe. The steamed set is from Mary's Test Kitchen. The break-and-press step is from Preserved in Oakland, adapted from Hodo Soy Foods, where hot milk is poured onto gypsum and isn't steamed. Mary's Test Kitchen advises against pressing silken tofu, because a steamed gel holds its water tightly and less whey drains out. The press weights and times here are starting points.",
+      "Gypsum and calcium sulfate are the same coagulant. Buy food grade, labelled calcium sulfate dihydrate.",
+      "Use gypsum for this version. It acts slowly, so the milk sets as one piece in the steamer. Calcium chloride acts faster and is harder to control, and no source used here has a tested amount for a steamed set. To try calcium chloride, use the pot-curdled recipe."
+    ],
+    "instructions": [
+      "Soak the soybeans in the fridge for about 12 hours, until they triple in size. Drain and rinse. Discard the soaking water.",
+      "Blend the beans with 5 cups (1200 ml) of fresh water until very smooth.",
+      "Strain through a nut milk bag into a large pot. Squeeze the pulp (okara) until it's dry.",
+      "Bring the milk to a boil, stirring often and scraping the bottom so it doesn't scorch. Simmer for 10 to 20 minutes.",
+      "Cool the milk to room temperature. An ice bath speeds this up. Hot milk curdles as soon as gypsum goes in.",
+      "Put the gypsum in a wide, shallow, heat-proof dish. Ceramic is safer than glass. Stir in a little of the milk until the gypsum dissolves, then stir in the rest. A shallow layer sets faster and is easier to break up.",
+      "Steam, covered, over medium-high heat until the tofu sets. Allow about 15 minutes, or about 8 minutes for each inch (2.5 cm) of depth. It's ready when it jiggles like custard and no liquid milk is left in the centre.",
+      "While the tofu is hot, break it into large spoonfuls with a spoon. Let it sit for 5 minutes so the whey starts to separate.",
+      "Line a tofu mold or a small colander with damp muslin and set it over a tray or in the sink. Lift the curds in with a slotted spoon. Fold the cloth over the top and add the lid or a small plate.",
+      "Press with 2 lb (900 g) for 20 minutes, then check the block. For a firmer block, go up to 3 lb (1.4 kg) and press for 10 more minutes. Preserved uses 3 to 5 lb for about 20 minutes on pour-set tofu.",
+      "Lower the block into cold water and leave it for about an hour to firm up.",
+      "Store covered with water in the fridge. Change the water daily and use the tofu within 3 days."
+    ],
+    "nutrition": {
+      "calories": 76,
+      "protein": 8,
+      "fat": 4.8,
+      "carbs": 1.9,
+      "fiber": 0.3,
+      "calcium": 300
+    },
+    "nutritionSource": "estimated",
+    "totalOxalateMg": 60,
+    "oxalatePerServing": 15,
+    "riskLevel": "MODERATE",
+    "oxalateNotes": "Estimate. Nobody has measured homemade tofu made this way. The 60 mg total matches this site's steamed firm silken recipe, which uses the same beans. No oxalate is subtracted for the whey that drains off. As a cross-check, the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 42 mg for a 400 g block. OHF has tofu lower, at 8 mg per ½ cup. Gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut. Nutrition is approximate, from USDA values for regular tofu made with calcium sulfate.",
+    "source": "Adapted from Mary's Test Kitchen and Preserved (Hodo Soy Foods)",
+    "sourceUrl": "https://www.marystestkitchen.com/diy-silken-tofu-soy-beans-lemon-juice/",
+    "dateAdded": "2026-12-19"
   }
 ];
