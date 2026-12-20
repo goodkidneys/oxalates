@@ -63,6 +63,7 @@ oxalate and nutrition numbers. This file documents the format for hand edits and
 | `ingredients[].grams` | computed weight, `null` when unknown; drives nutrition |
 | `ingredients[].oxalateMg` | oxalate for the amount used (not per serving of the food) |
 | `ingredients[].oxalateSource` | `FOODS_DB`, `HARVARD`, `manual` (typed in), or `estimated` (no database match) |
+| `notes` | optional array of short paragraphs shown under "Before you start" (method notes, coagulant options); hand-added, the builder doesn't write it |
 | `nutrition` | **per serving**: calories (kcal), protein/fat/carbs/fiber (g), calcium (mg) |
 | `nutritionSource` | `computed` (from per-100 g values), `manual`, or `estimated` |
 | `riskLevel` | per serving: ≤10 LOW, ≤25 MODERATE, ≤50 HIGH, else VERY HIGH |

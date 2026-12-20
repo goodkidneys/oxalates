@@ -475,6 +475,7 @@
     }).join('')}</ul>
       <div class="mt"><div class="tiny muted">Oxalate contribution by ingredient</div><div class="oxbar">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 0 ? `<div style="width:${pct}%;background:${colors[k % colors.length]}" title="${esc(i.name)} ${fmt(pct, 0)}%"></div>` : ''; }).join('')}</div>
       <div class="legend">${sorted.map((i, k) => { const pct = ((Number(i.oxalateMg) || 0) / totalOx) * 100; return pct > 2 ? `<span><i style="background:${colors[k % colors.length]}"></i>${esc(i.name)} (${fmt(pct, 0)}%)</span>` : ''; }).join('')}</div></div></div>`;
+    if ((r.notes || []).length) html += `<div class="section"><h3>Before you start</h3>${r.notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
     if ((r.instructions || []).length) html += `<div class="section"><h3>Instructions</h3><ol class="steps">${r.instructions.map((s, k) => `<li><span class="num">${k + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
     if (r.oxalateNotes) html += `<div class="section callout"><h3>Oxalate notes</h3><p>${esc(r.oxalateNotes)}</p></div>`;
     v.innerHTML = html;
