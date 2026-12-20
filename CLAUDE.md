@@ -34,7 +34,20 @@ Logging an item adds its oxalate and calcium to the day's totals (`logItem`); re
 
 One responsive site. Under 768px the top navigation is hidden and a five-tab bar sits at the bottom (Home, Foods,
 Recipes, Intake, More); `#/more` lists the rest. From 768px up the top navigation shows all sections. Home is a
-dashboard (`paintHomeDash`); the long home lists live at `#/list/<safest|calcium|limit|pillars|changed|cats>`.
+dashboard (`paintHomeDash`): intro and three task cards, the Today card, previews of the first four items of the
+safest, calcium and limit lists (`homeLists`), the five pillars, the newest recipes, and a chip for every food
+category. The long home lists live at `#/list/<safest|calcium|limit|pillars|changed|cats>`. The pillar text is
+written once, in the `#/list/pillars` block of `index.html`; Home reads it from there.
+
+The recipe index (`renderRecipes`, `paintRx`) has a filter panel of checkboxes that stack. Oxalate levels combine
+with OR; tags and time options combine with AND. Filter and sort state lives in the hash query
+(`#/recipes?risk=LOW&tags=high-calcium,from-scratch&time=quick,noprep&sort=calcium`). All of its presentation
+config is in `app.js`, not in `data/`: `TAG_GROUP` maps each tag to a filter group, `tagLabel` makes the display
+label, and `RX_META` holds the derived time flags. When a recipe brings a new tag, add the tag to `TAG_GROUP`;
+until then it appears in a last group named "Other". Under 768px the panel opens as a full-height sheet (`rxSheet`).
+
+Home and the recipe index are 1240px wide (`.container.wide`, set in `show()`); every other page keeps the 1040px
+column.
 The recipe builder is four steps (`setStep`) with a sticky totals bar (`paintBar`).
 
 ## Data schema
