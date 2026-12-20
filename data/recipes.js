@@ -5,7 +5,7 @@
 
 const RECIPES_META = {
   "lastUpdated": "2026-12-19",
-  "count": 9
+  "count": 10
 };
 
 const RECIPES_DB = [
@@ -974,6 +974,168 @@ const RECIPES_DB = [
     ],
     "source": "Plant Power Couple (adapted: oil-free, low oxalate, no TVP)",
     "sourceUrl": "https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/",
+    "dateAdded": "2026-12-19"
+  },
+  {
+    "id": "chipotle-red-pepper-sunflower-yogurt-dip",
+    "name": "Chipotle Red Pepper Sunflower Yogurt Dip (Cultured)",
+    "servings": 16,
+    "prepTime": "20 min, plus 12 to 24 hours to culture and 4 hours to chill",
+    "cookTime": "15 min",
+    "tags": [
+      "dip",
+      "oil-free",
+      "cultured",
+      "nut-free",
+      "snack"
+    ],
+    "ingredients": [
+      {
+        "name": "Raw hulled sunflower seeds, unsalted",
+        "amount": "1½ cups",
+        "qty": 1.5,
+        "unit": "cup",
+        "foodId": "sunflower-seeds-dried",
+        "harvardId": null,
+        "grams": 192,
+        "oxalateMg": 17.4,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Cool water (for blending, plus more by the tablespoon)",
+        "amount": "½ cup",
+        "qty": 0.5,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": 120,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Dairy-free probiotic capsules (no published oxalate value)",
+        "amount": "2",
+        "qty": 2,
+        "unit": "each",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Roasted red pepper (1 medium, or ½ cup sliced), peeled, no oil, patted dry",
+        "amount": "75 g",
+        "qty": 75,
+        "unit": "g",
+        "foodId": null,
+        "harvardId": null,
+        "grams": 75,
+        "oxalateMg": 15,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Lemon juice",
+        "amount": "2 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": "lemons",
+        "harvardId": null,
+        "grams": 31,
+        "oxalateMg": 1.8,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Nutritional yeast",
+        "amount": "1 tbsp",
+        "qty": 1,
+        "unit": "tbsp",
+        "foodId": "nutritional-yeast",
+        "harvardId": null,
+        "grams": 5,
+        "oxalateMg": 1,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Onion powder",
+        "amount": "1 tsp",
+        "qty": 1,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 2,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Chipotle powder",
+        "amount": "½ to 1 tsp",
+        "qty": 1,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 3,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Fine sea salt",
+        "amount": "½ tsp",
+        "qty": 0.5,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "manual"
+      }
+    ],
+    "notes": [
+      "Yield: about 2 cups. A serving is 2 tbsp, the same as the serving on the Cocojune label.",
+      "Seeds: buy raw, hulled, unsalted sunflower seeds. Roasted seeds are often roasted in oil.",
+      "Roasted pepper: buy a jar packed in water with no oil on the label, and rinse the pepper. Or broil a whole red pepper for about 15 minutes, turning it, until the skin is black all over. Steam it in a covered bowl for 10 minutes, then peel and seed it.",
+      "Blender: use a high-speed blender with a tamper. A food processor works too, and the dip comes out coarser.",
+      "Starter option: use 2 tbsp of plain, unsweetened plant yogurt with live cultures in place of the capsules.",
+      "No-culture option: skip steps 3 and 4 and use 3 tbsp of lemon juice.",
+      "What to expect: the paste is beige-grey before the pepper goes in. After culturing it smells sour, like yogurt. Throw it out if it smells rotten or has fuzzy or pink spots.",
+      "Sodium: about 75 mg per serving from the salt. The Cocojune label has 90 mg.",
+      "Changes from the product: sunflower seeds in place of coconut yogurt, and no tapioca.",
+      "Not kitchen-tested yet. The water amount and the culturing time are starting points."
+    ],
+    "instructions": [
+      "Simmer the sunflower seeds in plenty of water for 15 minutes. Drain them, rinse them under cold water until they’re cool, and drain them well.",
+      "Blend the seeds with ½ cup of cool water for 2 to 3 minutes, until the paste is completely smooth. Scrape the sides often. Add more water a tablespoon at a time, and only when the blades stall. Stop when the paste is as thick as hummus. Cool the paste if it’s warmer than your hand.",
+      "Scrape the paste into a clean glass bowl or jar. Open the probiotic capsules, stir in the powder, and throw away the shells.",
+      "Cover the bowl with a clean cloth or a loose lid. Leave it at warm room temperature for 12 to 24 hours, until the paste smells tangy and has a few air pockets. Taste at 12 hours, and stop when you like the tang.",
+      "Pat the roasted pepper very dry. Blend the pepper, lemon juice, nutritional yeast, onion powder, chipotle, and salt into the cultured paste until smooth. Start with ½ tsp of chipotle and add more to taste.",
+      "Chill the dip in a covered container for at least 4 hours. It thickens as it cools. Keep it in the fridge and eat it within 5 days."
+    ],
+    "nutrition": {
+      "calories": 73,
+      "protein": 2.7,
+      "fat": 6.2,
+      "carbs": 2.9,
+      "fiber": 1.2,
+      "calcium": 10
+    },
+    "nutritionSource": "computed",
+    "totalOxalateMg": 40.2,
+    "oxalatePerServing": 2.5,
+    "riskLevel": "LOW",
+    "oxalateNotes": [
+      "About 2.5 mg per 2-tbsp serving, and about 40 mg for the whole batch.",
+      "Largest source: sunflower seeds, at 17.4 mg per batch. The basis is the Harvard measured value for dried kernels (2.9 mg per ¼ cup).",
+      "Other sunflower value: OHF has sunflower seeds, raw or roasted, at 30 mg per 100 g (9 mg per ¼ cup). On that value the seeds are about 58 mg, the batch is about 80 mg, and a serving is about 5 mg. A serving is LOW on both values.",
+      "Roasted pepper: 15 mg, from the OHF value for cooked peppers (19 mg per 100 g). Harvard has raw red pepper at 2.2 mg per 2 rings (calculated, not measured), which is about 8 mg for the same weight.",
+      "OHF values: onion powder (2 mg per tsp), chipotle (3 mg per tsp), and salt (0 mg), from pages updated July 2026.",
+      "Nutritional yeast: an estimate. No one has published an assay.",
+      "Not counted: probiotic powder and plant yogurt have no published values.",
+      "No-culture option: the extra tablespoon of lemon juice adds 0.9 mg to the batch (Harvard, calculated).",
+      "Calcium: low, at about 10 mg per serving. Eat the dip with a calcium source at the same meal.",
+      "Nutrition: computed from the seeds, pepper, lemon juice, and nutritional yeast. Fat is about 6 g per serving, all of it from the whole seeds. The Cocojune label has 4 g."
+    ],
+    "source": "Original, modelled on the ingredient list of Cocojune Organic Chipotle Yogurt Dip (oil-free, low oxalate, sunflower seed base)",
+    "sourceUrl": null,
     "dateAdded": "2026-12-19"
   }
 ];
