@@ -5,7 +5,7 @@
 
 const RECIPES_META = {
   "lastUpdated": "2026-12-19",
-  "count": 8
+  "count": 9
 };
 
 const RECIPES_DB = [
@@ -683,6 +683,252 @@ const RECIPES_DB = [
     "oxalateNotes": "Estimate. Nobody has measured homemade tofu made this way. The 60 mg total matches this site's steamed firm silken recipe, which uses the same beans. No oxalate is subtracted for the whey that drains off. As a cross-check, the Harvard 2023 table has soft tofu at 10.6 mg per 3.5 oz (measured), which works out to about 42 mg for a 400 g block. OHF has tofu lower, at 8 mg per ½ cup. Gypsum adds calcium, and calcium eaten in the same meal binds oxalate in the gut. Nutrition is approximate, from USDA values for regular tofu made with calcium sulfate.",
     "source": "Adapted from Mary's Test Kitchen and Preserved (Hodo Soy Foods)",
     "sourceUrl": "https://www.marystestkitchen.com/diy-silken-tofu-soy-beans-lemon-juice/",
+    "dateAdded": "2026-12-19"
+  },
+  {
+    "id": "tofu-lentil-meatballs-peach-chili",
+    "name": "Slow-Cooker Tofu-Lentil Meatballs with Peach-Chili Glaze",
+    "servings": 7,
+    "prepTime": "40 min, plus freezing the tofu",
+    "cookTime": "1 hr",
+    "tags": [
+      "appetizer",
+      "oil-free",
+      "slow-cooker",
+      "high-protein",
+      "holiday"
+    ],
+    "ingredients": [
+      {
+        "name": "Medium-firm calcium-set tofu (frozen, thawed, squeezed, crumbled)",
+        "amount": "350 g (12 oz)",
+        "qty": 350,
+        "unit": "g",
+        "foodId": "soft-tofu-calcium-set",
+        "harvardId": null,
+        "grams": 350,
+        "oxalateMg": 37.1,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Brown or green lentils (cooked, drained)",
+        "amount": "1 cup",
+        "qty": 1,
+        "unit": "cup",
+        "foodId": "lentils-boiled",
+        "harvardId": null,
+        "grams": 198,
+        "oxalateMg": 4.8,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Ground flaxseed (stirred into 5 tbsp water)",
+        "amount": "2 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": "flaxseeds",
+        "harvardId": null,
+        "grams": 14,
+        "oxalateMg": 0.4,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Small onion, finely minced",
+        "amount": "1",
+        "qty": 1,
+        "unit": "each",
+        "foodId": null,
+        "harvardId": "h409",
+        "grams": null,
+        "oxalateMg": 2.1,
+        "oxalateSource": "HARVARD"
+      },
+      {
+        "name": "Garlic cloves, finely minced",
+        "amount": "6",
+        "qty": 6,
+        "unit": "serving",
+        "foodId": "garlic-raw",
+        "harvardId": null,
+        "grams": 18,
+        "oxalateMg": 1.8,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Chili powder",
+        "amount": "1 tsp",
+        "qty": 1,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 8,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "White pepper",
+        "amount": "½ tsp",
+        "qty": 0.5,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0.5,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Dried ground sage",
+        "amount": "1 tsp",
+        "qty": 1,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 4,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Dried thyme",
+        "amount": "1 tsp",
+        "qty": 1,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 3,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Cayenne (optional)",
+        "amount": "¼ tsp",
+        "qty": 0.25,
+        "unit": "tsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 1.5,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Fresh rosemary, minced",
+        "amount": "2 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 8,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Soy sauce",
+        "amount": "2 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": "soy-sauce",
+        "harvardId": null,
+        "grams": 32,
+        "oxalateMg": 5.8,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Bouillon powder (no published oxalate value)",
+        "amount": "2 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Chickpea flour",
+        "amount": "½ cup",
+        "qty": 0.5,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": 46,
+        "oxalateMg": 4.6,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Peach jam",
+        "amount": "1 cup",
+        "qty": 16,
+        "unit": "tbsp",
+        "foodId": "jam",
+        "harvardId": null,
+        "grams": 320,
+        "oxalateMg": 8,
+        "oxalateSource": "FOODS_DB"
+      },
+      {
+        "name": "Water (for the sauce)",
+        "amount": "¼ cup",
+        "qty": 0.25,
+        "unit": "cup",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      },
+      {
+        "name": "Rice or cider vinegar",
+        "amount": "1 tbsp",
+        "qty": 1,
+        "unit": "tbsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 1,
+        "oxalateSource": "manual"
+      },
+      {
+        "name": "Chili garlic sauce or hot sauce (no published value for chili garlic sauce)",
+        "amount": "2–4 tbsp",
+        "qty": 2,
+        "unit": "tbsp",
+        "foodId": null,
+        "harvardId": null,
+        "grams": null,
+        "oxalateMg": 0,
+        "oxalateSource": "estimated"
+      }
+    ],
+    "instructions": [
+      "Freeze the tofu in its package, then thaw it. Freeze and thaw it once more if you have time. Squeeze out as much water as you can, then crumble the tofu small.",
+      "Stir the ground flaxseed into 5 tbsp of water. Set it aside to thicken.",
+      "Cook the onion and garlic in a dry pan over medium heat for 3 to 5 minutes. Add water a tablespoon at a time when they stick. Stir in the chili powder, white pepper, sage, thyme, and cayenne for the last minute.",
+      "Add the tofu, rosemary, soy sauce, and bouillon powder. Cook 8 to 10 minutes, until the pan is dry and the crumbles start to brown. Take the pan off the heat and cool the mixture until you can handle it.",
+      "Mash the lentils roughly with a fork. Add the lentils, flax mixture, and chickpea flour to the pan. Knead by hand until a pressed handful holds. If the mix is crumbly, pulse a third of it in a food processor. If it’s wet, add chickpea flour a tablespoon at a time.",
+      "Heat the oven to 350°F (175°C). Line a large baking pan with parchment. Roll the mix into firm balls of 1 to 2 tbsp each, about 21 in all.",
+      "Bake 20 minutes, turn the meatballs, then bake 15 to 20 minutes more, until they’re firm and browned. Rest them 10 minutes.",
+      "Stir the peach jam, water, vinegar, and chili garlic sauce or hot sauce together in a slow cooker. Heat on LOW for about 10 minutes.",
+      "Fold the meatballs gently into the sauce. Cover and heat 10 minutes more, then hold on WARM to serve."
+    ],
+    "notes": [
+      "To try: swap dried mushroom crumbles for the tofu or the lentils. Add them in step 4 with 1 cup of water, and cook until the pan is dry.",
+      "Sauce option: use ½ cup of pomegranate molasses in place of the peach jam, with sugar to taste. Buy it, or simmer 2 cups of pomegranate juice down to ½ cup. The oxalate value for pomegranate is disputed, so read the oxalate notes first.",
+      "Not kitchen-tested yet. Bake two test meatballs before you roll the whole batch."
+    ],
+    "nutrition": {
+      "calories": 237,
+      "protein": 8.8,
+      "fat": 3.3,
+      "carbs": 44.2,
+      "fiber": 4.4,
+      "calcium": 131
+    },
+    "nutritionSource": "estimated",
+    "totalOxalateMg": 90.6,
+    "oxalatePerServing": 12.9,
+    "riskLevel": "MODERATE",
+    "oxalateNotes": "About 13 mg per serving of 3 meatballs. Tofu is the largest source at about 37 mg per batch, and it’s calcium-set, so the calcium arrives with the oxalate. The tofu figure is the Harvard soft tofu value (10.6 mg per 100 g). OHF lists tofu at 8 mg per 100 g, and no one has published a value for medium-firm tofu. The spice, rosemary, chickpea flour, and vinegar values are from the OHF list (pages updated July 2026). Bouillon powder and chili garlic sauce have no published values and count as 0 here. OHF lists Tabasco-style hot sauce at 3 mg per 100 g. Changes from the original: no oil; tofu and lentils in place of TVP; chickpea flour in place of vital wheat gluten; sage, thyme, and white pepper in place of cumin, fennel, and black pepper; peach jam in place of cranberry sauce. To try: dried mushroom crumbles (OHF: 76 mg per 100 g dry). Pomegranate molasses option: use ½ cup in place of the jam, with sugar to taste. Its oxalate value is disputed. It’s about 3.5 mg if derived from the Harvard pomegranate juice value (1.3 mg per 6 oz, calculated, not measured), but OHF lists pomegranate seeds and juice sacs at 78 mg per 100 g, and no one has published an assay of the juice or the molasses. Nutrition is an estimate from the ingredients with known weights.",
+    "source": "Plant Power Couple (adapted: oil-free, low oxalate, no TVP)",
+    "sourceUrl": "https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/",
     "dateAdded": "2026-12-19"
   }
 ];
