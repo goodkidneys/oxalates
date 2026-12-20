@@ -686,8 +686,8 @@ const RECIPES_DB = [
     "dateAdded": "2026-12-19"
   },
   {
-    "id": "tofu-lentil-meatballs-peach-chili",
-    "name": "Slow-Cooker Tofu-Lentil Meatballs with Peach-Chili Glaze",
+    "id": "tofu-lentil-meatballs-pineapple-chili",
+    "name": "Slow-Cooker Tofu-Lentil Meatballs with Pineapple-Chili Glaze",
     "servings": 7,
     "prepTime": "40 min, plus freezing the tofu",
     "cookTime": "1 hr",
@@ -854,37 +854,15 @@ const RECIPES_DB = [
         "oxalateSource": "manual"
       },
       {
-        "name": "Peach jam",
-        "amount": "1 cup",
+        "name": "Unsweetened pineapple juice (simmered down to about ¾ cup)",
+        "amount": "2 cups",
         "qty": 16,
-        "unit": "tbsp",
-        "foodId": "jam",
+        "unit": "oz",
+        "foodId": "juice-pineapple",
         "harvardId": null,
-        "grams": 320,
-        "oxalateMg": 8,
+        "grams": 501,
+        "oxalateMg": 5.1,
         "oxalateSource": "FOODS_DB"
-      },
-      {
-        "name": "Water (for the sauce)",
-        "amount": "¼ cup",
-        "qty": 0.25,
-        "unit": "cup",
-        "foodId": null,
-        "harvardId": null,
-        "grams": null,
-        "oxalateMg": 0,
-        "oxalateSource": "estimated"
-      },
-      {
-        "name": "Rice or cider vinegar",
-        "amount": "1 tbsp",
-        "qty": 1,
-        "unit": "tbsp",
-        "foodId": null,
-        "harvardId": null,
-        "grams": null,
-        "oxalateMg": 1,
-        "oxalateSource": "manual"
       },
       {
         "name": "Chili garlic sauce or hot sauce (no published value for chili garlic sauce)",
@@ -906,27 +884,28 @@ const RECIPES_DB = [
       "Mash the lentils roughly with a fork. Add the lentils, flax mixture, and chickpea flour to the pan. Knead by hand until a pressed handful holds. If the mix is crumbly, pulse a third of it in a food processor. If it’s wet, add chickpea flour a tablespoon at a time.",
       "Heat the oven to 350°F (175°C). Line a large baking pan with parchment. Roll the mix into firm balls of 1 to 2 tbsp each, about 21 in all.",
       "Bake 20 minutes, turn the meatballs, then bake 15 to 20 minutes more, until they’re firm and browned. Rest them 10 minutes.",
-      "Stir the peach jam, water, vinegar, and chili garlic sauce or hot sauce together in a slow cooker. Heat on LOW for about 10 minutes.",
-      "Fold the meatballs gently into the sauce. Cover and heat 10 minutes more, then hold on WARM to serve."
+      "While the meatballs bake, simmer the pineapple juice in a wide pan over medium heat for 20 to 30 minutes, until it’s syrupy and down to about ¾ cup.",
+      "Pour the glaze into a slow cooker and stir in the chili garlic sauce or hot sauce. Heat on LOW for about 10 minutes.",
+      "Fold the meatballs gently into the glaze. Cover and heat 10 minutes more, then hold on WARM to serve."
     ],
     "notes": [
       "To try: swap dried mushroom crumbles for the tofu or the lentils. Add them in step 4 with 1 cup of water, and cook until the pan is dry.",
-      "Sauce option: use ½ cup of pomegranate molasses in place of the peach jam, with sugar to taste. Buy it, or simmer 2 cups of pomegranate juice down to ½ cup. The oxalate value for pomegranate is disputed, so read the oxalate notes first.",
+      "Sauce option: use 1 cup of peach jam in place of the reduced pineapple juice. Thin it with ¼ cup of water and 1 tbsp of vinegar. No simmering is needed. The jam version is about 9 mg for the sauce in place of 5 mg.",
       "Not kitchen-tested yet. Bake two test meatballs before you roll the whole batch."
     ],
     "nutrition": {
-      "calories": 237,
-      "protein": 8.8,
-      "fat": 3.3,
-      "carbs": 44.2,
-      "fiber": 4.4,
+      "calories": 148,
+      "protein": 8.9,
+      "fat": 3.4,
+      "carbs": 21.9,
+      "fiber": 4,
       "calcium": 131
     },
     "nutritionSource": "estimated",
-    "totalOxalateMg": 90.6,
-    "oxalatePerServing": 12.9,
+    "totalOxalateMg": 86.7,
+    "oxalatePerServing": 12.4,
     "riskLevel": "MODERATE",
-    "oxalateNotes": "About 13 mg per serving of 3 meatballs. Tofu is the largest source at about 37 mg per batch, and it’s calcium-set, so the calcium arrives with the oxalate. The tofu figure is the Harvard soft tofu value (10.6 mg per 100 g). OHF lists tofu at 8 mg per 100 g, and no one has published a value for medium-firm tofu. The spice, rosemary, chickpea flour, and vinegar values are from the OHF list (pages updated July 2026). Bouillon powder and chili garlic sauce have no published values and count as 0 here. OHF lists Tabasco-style hot sauce at 3 mg per 100 g. Changes from the original: no oil; tofu and lentils in place of TVP; chickpea flour in place of vital wheat gluten; sage, thyme, and white pepper in place of cumin, fennel, and black pepper; peach jam in place of cranberry sauce. To try: dried mushroom crumbles (OHF: 76 mg per 100 g dry). Pomegranate molasses option: use ½ cup in place of the jam, with sugar to taste. Its oxalate value is disputed. It’s about 3.5 mg if derived from the Harvard pomegranate juice value (1.3 mg per 6 oz, calculated, not measured), but OHF lists pomegranate seeds and juice sacs at 78 mg per 100 g, and no one has published an assay of the juice or the molasses. Nutrition is an estimate from the ingredients with known weights.",
+    "oxalateNotes": "About 12 mg per serving of 3 meatballs. Tofu is the largest source at about 37 mg per batch, and it’s calcium-set, so the calcium arrives with the oxalate. The tofu figure is the Harvard soft tofu value (10.6 mg per 100 g). OHF lists tofu at 8 mg per 100 g, and no one has published a value for medium-firm tofu. The glaze is 2 cups of pineapple juice at the Harvard measured value of 1.9 mg per 6 oz. Simmering removes water, not oxalate, so the reduced glaze has the same 5 mg. The spice, rosemary, and chickpea flour values are from the OHF list (pages updated July 2026). Bouillon powder and chili garlic sauce have no published values and count as 0 here. OHF lists Tabasco-style hot sauce at 3 mg per 100 g. Changes from the original: no oil; tofu and lentils in place of TVP; chickpea flour in place of vital wheat gluten; sage, thyme, and white pepper in place of cumin, fennel, and black pepper; a pineapple juice glaze in place of cranberry sauce. To try: dried mushroom crumbles (OHF: 76 mg per 100 g dry). The peach jam option is 8 mg per cup at the Harvard measured value for jams (0.5 mg per tbsp), plus 1 mg for the vinegar (OHF). Nutrition is an estimate from the ingredients with known weights.",
     "source": "Plant Power Couple (adapted: oil-free, low oxalate, no TVP)",
     "sourceUrl": "https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/",
     "dateAdded": "2026-12-19"
