@@ -24,6 +24,19 @@ The Intake view (`renderIntake` in `app.js`) stores per-day entries in localStor
 `oxg.intake` and syncs to a user-chosen **private** repository via the GitHub contents API
 (settings under `oxg.intake.gh`). Never write intake data into this public repository.
 
+A day is `{ calcium, water, sodium, oxalate, notes, items, updated }`; every field is optional. `items` is the
+list of foods and recipes logged with "Add to today" / "Log a serving" / the picker on the Intake page:
+`{ t: 'food'|'harvard'|'recipe', id, name, serving, n (servings), ox (mg per serving), ca (mg per serving or null) }`.
+Logging an item adds its oxalate and calcium to the day's totals (`logItem`); removing it subtracts them
+(`unlogItem`). The day editor saves by itself shortly after typing stops (`commitEditor`); there is no Save button.
+
+## Layout
+
+One responsive site. Under 768px the top navigation is hidden and a five-tab bar sits at the bottom (Home, Foods,
+Recipes, Intake, More); `#/more` lists the rest. From 768px up the top navigation shows all sections. Home is a
+dashboard (`paintHomeDash`); the long home lists live at `#/list/<safest|calcium|limit|pillars|changed|cats>`.
+The recipe builder is four steps (`setStep`) with a sticky totals bar (`paintBar`).
+
 ## Data schema
 
 ### `data/foods.js` (curated list, ~250 vegan foods)
